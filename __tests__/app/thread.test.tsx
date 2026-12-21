@@ -96,6 +96,7 @@ describe('reader', () => {
       makeMailbox({ id: 'mailbox-trash', name: 'Trash', role: MailboxRole.Trash }),
     ]);
     core.threadEmails.mockResolvedValue([FIRST, REPLY]);
+    core.threadMailboxIds.mockResolvedValue([]);
   });
 
   it('shows the conversation and marks its unread messages as read', async () => {
@@ -700,5 +701,49 @@ describe('reader', () => {
     await act(async () => fireEvent.press(await screen.findByText('View Source')));
     expect(alert).toHaveBeenCalledWith("The message couldn't be downloaded.");
     expect(mockRouter.push).not.toHaveBeenCalled();
+  });
+
+  describe('thread labels', () => {
+    beforeEach(() => {
+      queryClient.setQueryData(queryKeys.mailboxes, [
+        makeMailbox(),
+        makeMailbox({ id: 'mailbox-archive', name: 'Archive', role: MailboxRole.Archive }),
+        makeMailbox({ id: 'mailbox-clients', name: 'Clients', role: undefined }),
+        makeMailbox({ id: 'mailbox-work', name: 'Work', role: undefined }),
+      ]);
+      core.threadMailboxIds.mockResolvedValue(['mailbox-inbox', 'mailbox-clients', 'mailbox-work']);
+      core.removeThreadFromMailboxes.mockResolvedValue({ emailIds: ['email-1'], targetMailboxId: undefined });
+    });
+
+    afterEach(() => useUndoStore.getState().dismiss());
+
+    it('shows the labels of the conversation as removable chips', async () => {
+      renderWithProviders(<ThreadScreen />);
+      expect(await screen.findByRole('button', { name: 'Remove label Clients' })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Remove label Work' })).toBeOnTheScreen();
+
+      await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Remove label Work' })));
+
+      await waitFor(() =>
+        expect(core.removeThreadFromMailboxes).toHaveBeenCalledWith('mailbox-inbox', 'thread-1', ['mailbox-work'], 5000),
+      );
+      expect(useUndoStore.getState().entry).toEqual({
+        label: 'Removed “Work” from 1 conversation',
+        moves: [],
+        restorations: [{ emailIds: ['email-1'], mailboxIds: ['mailbox-work'] }],
+      });
+    });
+
+    it('removes the current label when its chip is tapped and goes back', async () => {
+      mockParams = { threadId: 'thread-1', mailboxId: 'mailbox-clients' };
+      renderWithProviders(<ThreadScreen />);
+      fireEvent.press(await screen.findByRole('button', { name: 'Remove label Clients' }));
+
+      await waitFor(() =>
+        expect(core.removeThreadFromMailboxes).toHaveBeenCalledWith('mailbox-clients', 'thread-1', ['mailbox-clients'], 5000),
+      );
+      await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
+      expect(useUndoStore.getState().entry?.label).toBe('Removed “Clients” from 1 conversation');
+    });
   });
 });

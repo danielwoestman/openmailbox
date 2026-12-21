@@ -80,7 +80,8 @@
       "username": "用户名",
       "welcome": "欢迎使用 Open Mailbox",
       "welcomeHint": "添加一个邮件账号即可开始。你的邮件只保存在这台设备上。",
-      "madeWith": "用 ♥ 为社区制作 · 开源"
+      "madeWith": "用 ♥ 为社区制作 · 开源",
+      "shipmailHint": "您自己域名上的 Shipmail 邮箱"
     },
     "addSignature": "添加签名",
     "editSignature": "编辑签名",
@@ -485,7 +486,9 @@
     "unread": "未读",
     "unreadCount_one": "{{count}} 封未读",
     "unreadCount_other": "{{count}} 封未读",
-    "noRecipients": "无收件人"
+    "noRecipients": "无收件人",
+    "removeLabel": "移除标签",
+    "removeAllLabels": "移除所有标签"
   },
   "undo": {
     "archived": "已归档",
@@ -493,11 +496,46 @@
     "movedToInbox": "已移到收件箱",
     "movedToJunk": "已移到垃圾邮件",
     "trashed": "已移到废纸篓",
-    "undo": "撤销"
+    "undo": "撤销",
+    "removedLabel_one": "已从 {{count}} 个会话移除“{{label}}”",
+    "removedLabel_other": "已从 {{count}} 个会话移除“{{label}}”",
+    "removedLabelEverything": "已从其中所有会话移除“{{label}}”",
+    "archivedCount_one": "已归档 {{count}} 个会话",
+    "archivedCount_other": "已归档 {{count}} 个会话",
+    "archivedEverything": "已归档“{{label}}”中的所有会话",
+    "removedAllCount_one": "已从 {{count}} 个会话移除所有标签",
+    "removedAllCount_other": "已从 {{count}} 个会话移除所有标签",
+    "removedAllEverything": "已从“{{label}}”中的所有会话移除所有标签"
   },
   "units": {
     "bytes": "{{value}} B",
     "kilobytes": "{{value}} KB",
     "megabytes": "{{value}} MB"
+  },
+  "labels": {
+    "title": "标签",
+    "choose": "选择标签",
+    "chooseTitle": "选择标签",
+    "home": "主页标签",
+    "homeHint": "选择要在此屏幕上显示的标签。",
+    "empty": "选择要在此屏幕上显示的标签。",
+    "noLabels": "未找到自定义文件夹。请先在邮件服务器上创建标签，然后在此选择。",
+    "showOnHome": "在主页显示 {{name}}",
+    "cardLabel": "{{name}}，{{unread}} 封未读，{{read}} 封已读",
+    "unread": "未读",
+    "read_one": "{{count}} 封已读",
+    "read_other": "{{count}} 封已读",
+    "removeAll": "移除所有标签",
+    "confirmRemoveEvery": "从其中所有会话移除“{{label}}”？",
+    "confirmArchiveEvery": "归档“{{label}}”中的所有会话？",
+    "confirmRemoveAllEvery": "从“{{label}}”中的所有会话移除所有标签？",
+    "confirmEveryMessage": "这包括尚未加载的会话，且无法撤销。",
+    "confirmEveryAction": "执行",
+    "selectAllLoaded": "已选择 {{count}} 个已加载会话。选择“{{label}}”中的所有会话",
+    "everySelected": "已选择“{{label}}”中的所有会话。点按仅选择已加载的会话。",
+    "removeFromCount_one": "从 {{count}} 个会话移除“{{label}}”",
+    "removeFromCount_other": "从 {{count}} 个会话移除“{{label}}”",
+    "removeFromAll": "从所有会话移除“{{label}}”",
+    "removeChip": "移除标签 {{name}}"
   }
 }

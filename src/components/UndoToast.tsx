@@ -28,7 +28,7 @@ export function UndoToast() {
         <Typography color="text" weight="500" numberOfLines={1} style={styles.label}>
           {entry.label}
         </Typography>
-        {entry.moves.length > 0 ? (
+        {entry.moves.length > 0 || (entry.restorations?.length ?? 0) > 0 ? (
           <Pressable accessibilityRole="button" accessibilityLabel={t('undo.undo')} hitSlop={10} onPress={() => undo().catch(() => undefined)}>
             <Typography color={colors.primary} weight="600" style={styles.label}>
               {t('undo.undo')}

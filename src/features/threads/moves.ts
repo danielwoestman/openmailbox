@@ -39,7 +39,7 @@ export function hideFromLists(threads: ThreadReference[]): void {
   );
 }
 
-function showAgain(threads: ThreadReference[]): void {
+export function showAgain(threads: ThreadReference[]): void {
   useDepartedHitsStore.getState().restore(searchHitIds(threads));
   queryClient.invalidateQueries({ queryKey: ['threads'] });
 }

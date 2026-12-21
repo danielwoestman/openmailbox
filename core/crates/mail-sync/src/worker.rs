@@ -1042,6 +1042,32 @@ impl Worker {
                 }
                 Ok(())
             }
+            Operation::Remove {
+                sources,
+                target_mailbox_id,
+            } => {
+                let target = target_mailbox_id
+                    .map(|mailbox_id| {
+                        self.store
+                            .mailbox(mailbox_id)
+                            .map(|mailbox| mailbox.remote_name)
+                    })
+                    .transpose()?;
+                let sources = self.locate_on_server(sources).await?;
+                for (mailbox_id, uids) in group_by_mailbox(&sources) {
+                    let remote_name = self.store.mailbox(mailbox_id)?.remote_name;
+                    self.with_imap(Some(&remote_name), async |connection| match &target {
+                        Some(target) => connection.move_messages(&uids, target).await,
+                        None => connection.delete_messages(&uids).await,
+                    })
+                    .await?;
+                    changed_mailboxes.insert(mailbox_id);
+                }
+                if let Some(target_mailbox_id) = target_mailbox_id {
+                    changed_mailboxes.insert(*target_mailbox_id);
+                }
+                Ok(())
+            }
             Operation::Send {
                 raw,
                 envelope_from,

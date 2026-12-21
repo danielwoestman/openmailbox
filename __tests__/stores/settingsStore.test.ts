@@ -122,6 +122,14 @@ describe('settings store', () => {
     expect(useSettingsStore.getState().previewLines).toBe(2);
   });
 
+  it('remembers the labels shown on the home screen', () => {
+    useSettingsStore.getState().setHomeLabelIds(['label-clients']);
+    useSettingsStore.getState().toggleHomeLabel('label-receipts', true);
+    useSettingsStore.getState().toggleHomeLabel('label-clients', false);
+    expect(useSettingsStore.getState().homeLabelIds).toEqual(['label-receipts']);
+    expect(JSON.parse(storage.getString('settings-store') ?? '{}').state.homeLabelIds).toEqual(['label-receipts']);
+  });
+
   it('keeps translation off by default', () => {
     expect(useSettingsStore.getState().translationEnabled).toBe(false);
   });

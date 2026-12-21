@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { MailboxRole, type Mailbox } from '@openmailbox/mail-core';
 
-import MailboxesScreen from '../../app/index';
+import MailboxesScreen from '../../app/mailboxes';
 import { EMPTY_THREAD_FILTER } from '@/core/hooks';
 import { queryClient, queryKeys, UNIFIED_SCOPE } from '@/core/queryClient';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -80,11 +80,9 @@ describe('mailboxes', () => {
     ]);
   });
 
-  it('opens the unified inbox once when the app starts with accounts', () => {
-    const { unmount } = renderWithProviders(<MailboxesScreen />);
-    unmount();
+  it('stays on the mailboxes list without opening the unified inbox', () => {
     renderWithProviders(<MailboxesScreen />);
-    expect(mockRouter.push.mock.calls).toEqual([['/mailbox/unified']]);
+    expect(mockRouter.push).not.toHaveBeenCalled();
   });
 
   it('sums the unread mail of every inbox', () => {

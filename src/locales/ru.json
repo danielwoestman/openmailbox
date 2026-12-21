@@ -80,7 +80,8 @@
       "username": "Имя пользователя",
       "welcome": "Добро пожаловать в Open Mailbox",
       "welcomeHint": "Добавьте почтовую учётную запись, чтобы начать. Письма хранятся только на этом устройстве.",
-      "madeWith": "Сделано с ♥ для сообщества · Открытый исходный код"
+      "madeWith": "Сделано с ♥ для сообщества · Открытый исходный код",
+      "shipmailHint": "Почтовые ящики Shipmail на вашем домене"
     },
     "addSignature": "Добавить подпись",
     "editSignature": "Изменить подпись",
@@ -509,7 +510,9 @@
     "unreadCount_many": "{{count}} непрочитанных",
     "unreadCount_one": "{{count}} непрочитанное",
     "unreadCount_other": "{{count}} непрочитанных",
-    "noRecipients": "Нет получателей"
+    "noRecipients": "Нет получателей",
+    "removeLabel": "Убрать метку",
+    "removeAllLabels": "Убрать все метки"
   },
   "undo": {
     "archived": "В архиве",
@@ -517,11 +520,56 @@
     "movedToInbox": "Перемещено во входящие",
     "movedToJunk": "Перемещено в спам",
     "trashed": "Перемещено в корзину",
-    "undo": "Отменить"
+    "undo": "Отменить",
+    "removedLabel_many": "«{{label}}» убрана из {{count}} переписок",
+    "removedLabel_few": "«{{label}}» убрана из {{count}} переписок",
+    "removedLabel_one": "«{{label}}» убрана из {{count}} переписки",
+    "removedLabel_other": "«{{label}}» убрана из {{count}} переписок",
+    "removedLabelEverything": "«{{label}}» убрана из всего содержимого",
+    "archivedCount_many": "Архивировано переписок: {{count}}",
+    "archivedCount_few": "Архивировано переписок: {{count}}",
+    "archivedCount_one": "Архивирована {{count}} переписка",
+    "archivedCount_other": "Архивировано переписок: {{count}}",
+    "archivedEverything": "Всё в «{{label}}» архивировано",
+    "removedAllCount_many": "Все метки убраны из {{count}} переписок",
+    "removedAllCount_few": "Все метки убраны из {{count}} переписок",
+    "removedAllCount_one": "Все метки убраны из {{count}} переписки",
+    "removedAllCount_other": "Все метки убраны из {{count}} переписок",
+    "removedAllEverything": "Все метки убраны из всего содержимого «{{label}}»"
   },
   "units": {
     "bytes": "{{value}} Б",
     "kilobytes": "{{value}} КБ",
     "megabytes": "{{value}} МБ"
+  },
+  "labels": {
+    "title": "Метки",
+    "choose": "Выбрать метки",
+    "chooseTitle": "Выбрать метки",
+    "home": "Метки на главном экране",
+    "homeHint": "Выберите метки, которые хотите видеть на этом экране.",
+    "empty": "Выберите метки, которые хотите видеть на этом экране.",
+    "noLabels": "Пользовательские папки не найдены. Создайте метки на почтовом сервере и выберите их здесь.",
+    "showOnHome": "Показывать {{name}} на главном экране",
+    "cardLabel": "{{name}}, непрочитанных: {{unread}}, прочитанных: {{read}}",
+    "unread": "Непрочитанные",
+    "read_many": "{{count}} прочитанных",
+    "read_few": "{{count}} прочитанных",
+    "read_one": "{{count}} прочитанное",
+    "read_other": "{{count}} прочитанных",
+    "removeAll": "Убрать все метки",
+    "confirmRemoveEvery": "Убрать «{{label}}» из всех связанных переписок?",
+    "confirmArchiveEvery": "Архивировать все переписки в «{{label}}»?",
+    "confirmRemoveAllEvery": "Убрать все метки из всех переписок в «{{label}}»?",
+    "confirmEveryMessage": "Это включает ещё не загруженные переписки, и отменить действие нельзя.",
+    "confirmEveryAction": "Выполнить",
+    "selectAllLoaded": "Выбрано загруженных переписок: {{count}}. Выбрать все переписки в «{{label}}»",
+    "everySelected": "Выбраны все переписки в «{{label}}». Нажмите, чтобы выбрать только загруженные.",
+    "removeFromCount_many": "Убрать «{{label}}» из {{count}} переписок",
+    "removeFromCount_few": "Убрать «{{label}}» из {{count}} переписок",
+    "removeFromCount_one": "Убрать «{{label}}» из {{count}} переписки",
+    "removeFromCount_other": "Убрать «{{label}}» из {{count}} переписок",
+    "removeFromAll": "Убрать «{{label}}» из всех переписок",
+    "removeChip": "Убрать метку {{name}}"
   }
 }

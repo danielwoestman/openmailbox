@@ -20,9 +20,9 @@ export { BACK_SWIPE_EDGE } from './SwipeActions';
 
 const MENU_ORDER: ThreadActionId[] = [
   'reply', 'replyAll', 'forward', 'remind', 'removeReminder', 'print', 'markRead', 'markUnread', 'flag', 'unflag',
-  'move', 'categorize', 'archive', 'moveToInbox', 'junk', 'notJunk', 'delete',
+  'move', 'removeLabel', 'removeAllLabels', 'categorize', 'archive', 'moveToInbox', 'junk', 'notJunk', 'delete',
 ];
-const REMOVING_ACTIONS: ThreadActionId[] = ['delete', 'archive', 'moveToInbox', 'junk', 'notJunk'];
+const REMOVING_ACTIONS: ThreadActionId[] = ['delete', 'removeLabel', 'removeAllLabels', 'archive', 'moveToInbox', 'junk', 'notJunk'];
 
 interface SwipeableThreadRowProps {
   thread: ThreadSummary;

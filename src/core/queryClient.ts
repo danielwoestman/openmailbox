@@ -22,6 +22,7 @@ export const queryKeys = {
     ['threads', scope, filter, category ?? null] as const,
   newestUnread: (scope: string) => ['newestUnread', scope] as const,
   thread: (threadId: string, mailboxId: string | undefined) => ['thread', threadId, mailboxId ?? null] as const,
+  threadMailboxIds: (threadId: string) => ['thread', threadId, 'mailboxIds'] as const,
   threadReminder: (threadId: string, mailboxId: string) => ['thread', threadId, mailboxId, 'reminder'] as const,
   body: (emailId: string) => ['body', emailId] as const,
   savedMessage: (path: string) => ['savedMessage', path] as const,

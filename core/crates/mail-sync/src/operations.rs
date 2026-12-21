@@ -41,6 +41,10 @@ pub enum Operation {
     Delete {
         sources: Vec<Source>,
     },
+    Remove {
+        sources: Vec<Source>,
+        target_mailbox_id: Option<i64>,
+    },
     Send {
         raw: String,
         envelope_from: String,
@@ -60,6 +64,7 @@ impl Operation {
             Operation::SetKeywords { .. } => "set_keywords",
             Operation::Move { .. } => "move",
             Operation::Delete { .. } => "delete",
+            Operation::Remove { .. } => "remove",
             Operation::Send { .. } => SEND_KIND,
             Operation::AppendSent { .. } => "append_sent",
             Operation::AppendDraft { .. } => "append_draft",
@@ -246,12 +251,39 @@ pub fn enqueue_relocation(
     Ok(())
 }
 
+pub fn enqueue_removal(
+    store: &Store,
+    account_id: &str,
+    sources: Vec<MessageLocation>,
+    target_mailbox_id: Option<i64>,
+    not_before: i64,
+) -> Result<()> {
+    if sources.is_empty() {
+        return Ok(());
+    }
+    let operation = Operation::Remove {
+        sources: sources.into_iter().map(Source::from).collect(),
+        target_mailbox_id,
+    };
+    store.enqueue_operation(
+        account_id,
+        operation.kind(),
+        &serialize(&operation),
+        &[],
+        not_before,
+    )?;
+    Ok(())
+}
+
 pub fn held_uids(store: &Store, account_id: &str, mailbox_id: i64) -> Result<HashSet<u32>> {
     let mut held = HashSet::new();
-    for kind in ["move", "delete"] {
+    for kind in ["move", "delete", "remove"] {
         for waiting in store.waiting_operations(account_id, kind)? {
-            if let Ok(Operation::Move { sources, .. } | Operation::Delete { sources }) =
-                serde_json::from_str(&waiting.payload)
+            if let Ok(
+                Operation::Move { sources, .. }
+                | Operation::Delete { sources }
+                | Operation::Remove { sources, .. },
+            ) = serde_json::from_str(&waiting.payload)
             {
                 held.extend(
                     sources

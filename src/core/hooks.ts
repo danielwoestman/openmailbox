@@ -102,6 +102,14 @@ export function useThreadEmails(threadId: string, mailboxId: string | undefined,
   });
 }
 
+export function useThreadMailboxIds(threadId: string, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.threadMailboxIds(threadId),
+    queryFn: () => mailCore().threadMailboxIds(threadId),
+    enabled,
+  });
+}
+
 export function useThreadReminder(threadId: string, mailboxId: string | undefined) {
   return useQuery({
     queryKey: queryKeys.threadReminder(threadId, mailboxId ?? ''),

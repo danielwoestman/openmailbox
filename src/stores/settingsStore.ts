@@ -76,6 +76,7 @@ interface SettingsState {
   inviteEvents: Record<string, string>;
   swipeLeft: SwipeChoice;
   swipeRight: SwipeChoice;
+  homeLabelIds: string[];
   setThemePreference: (preference: ThemePreference) => void;
   setLanguage: (language: AppLanguage) => void;
   setTimeFormat: (timeFormat: TimeFormat) => void;
@@ -106,6 +107,8 @@ interface SettingsState {
   setInviteEvent: (uid: string, eventId: string | null) => void;
   setSwipeLeft: (choice: SwipeChoice) => void;
   setSwipeRight: (choice: SwipeChoice) => void;
+  setHomeLabelIds: (ids: string[]) => void;
+  toggleHomeLabel: (id: string, shown: boolean) => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -140,6 +143,7 @@ export const useSettingsStore = create<SettingsState>()(
       inviteEvents: {},
       swipeLeft: 'archive',
       swipeRight: 'read',
+      homeLabelIds: [],
       setThemePreference: (themePreference) => set({ themePreference }),
       setLanguage: (language) => set({ language }),
       setTimeFormat: (timeFormat) => set({ timeFormat }),
@@ -158,6 +162,11 @@ export const useSettingsStore = create<SettingsState>()(
       setFilterCriteria: (criteria) => set(({ filterCriteria }) => ({ filterCriteria: { ...filterCriteria, ...criteria } })),
       setSwipeLeft: (swipeLeft) => set({ swipeLeft }),
       setSwipeRight: (swipeRight) => set({ swipeRight }),
+      setHomeLabelIds: (homeLabelIds) => set({ homeLabelIds }),
+      toggleHomeLabel: (id, shown) =>
+        set(({ homeLabelIds }) => ({
+          homeLabelIds: shown ? [...new Set([...homeLabelIds, id])] : homeLabelIds.filter((labelId) => labelId !== id),
+        })),
       setInviteAnswer: (uid, sequence, partstat, at) =>
         set(({ inviteAnswers }) => ({ inviteAnswers: { ...inviteAnswers, [uid]: { sequence, partstat, at } } })),
       setInviteEvent: (uid, eventId) =>
@@ -255,6 +264,7 @@ export const useSettingsStore = create<SettingsState>()(
         inviteEvents,
         swipeLeft,
         swipeRight,
+        homeLabelIds,
       }) => ({
         themePreference,
         language,
@@ -285,6 +295,7 @@ export const useSettingsStore = create<SettingsState>()(
         inviteEvents,
         swipeLeft,
         swipeRight,
+        homeLabelIds,
       }),
     },
   ),

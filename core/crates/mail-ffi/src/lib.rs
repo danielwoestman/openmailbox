@@ -1059,6 +1059,14 @@ impl MailCore {
         })
     }
 
+    pub async fn thread_mailbox_ids(&self, thread_id: String) -> CoreResult<Vec<String>> {
+        let thread_id = parse_id(&thread_id)?;
+        let mailbox_ids = self
+            .blocking(move |engine| engine.thread_mailbox_ids(thread_id))
+            .await?;
+        Ok(mailbox_ids.into_iter().map(|id| id.to_string()).collect())
+    }
+
     pub async fn thread_emails(
         &self,
         thread_id: String,
@@ -1330,6 +1338,53 @@ impl MailCore {
                 .map(message_moves)
         })
         .await
+    }
+
+    pub async fn remove_thread_from_mailboxes(
+        &self,
+        mailbox_id: String,
+        thread_id: String,
+        mailbox_ids: Vec<String>,
+        hold_ms: u32,
+    ) -> CoreResult<Relocation> {
+        let (mailbox_id, thread_id, mailbox_ids) = (
+            parse_id(&mailbox_id)?,
+            parse_id(&thread_id)?,
+            parse_ids(&mailbox_ids)?,
+        );
+        let hold = Duration::from_millis(hold_ms.into());
+        self.blocking(move |engine| {
+            engine
+                .remove_thread_from_mailboxes(mailbox_id, thread_id, &mailbox_ids, hold)
+                .map(Relocation::from)
+        })
+        .await
+    }
+
+    pub async fn remove_from_mailboxes(
+        &self,
+        email_ids: Vec<String>,
+        mailbox_ids: Vec<String>,
+        hold_ms: u32,
+    ) -> CoreResult<Relocation> {
+        let (email_ids, mailbox_ids) = (parse_ids(&email_ids)?, parse_ids(&mailbox_ids)?);
+        let hold = Duration::from_millis(hold_ms.into());
+        self.blocking(move |engine| {
+            engine
+                .remove_from_mailboxes(&email_ids, &mailbox_ids, hold)
+                .map(Relocation::from)
+        })
+        .await
+    }
+
+    pub async fn restore_mailboxes(
+        &self,
+        email_ids: Vec<String>,
+        mailbox_ids: Vec<String>,
+    ) -> CoreResult<()> {
+        let (email_ids, mailbox_ids) = (parse_ids(&email_ids)?, parse_ids(&mailbox_ids)?);
+        self.blocking(move |engine| engine.restore_mailboxes(&email_ids, &mailbox_ids))
+            .await
     }
 
     pub async fn move_emails(

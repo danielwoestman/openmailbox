@@ -80,7 +80,8 @@
       "username": "Gebruikersnaam",
       "welcome": "Welkom bij Open Mailbox",
       "welcomeHint": "Voeg een e-mailaccount toe om te beginnen. Je berichten worden alleen op dit apparaat bewaard.",
-      "madeWith": "Gemaakt met ♥ voor de community · Open source"
+      "madeWith": "Gemaakt met ♥ voor de community · Open source",
+      "shipmailHint": "Shipmail-postbussen op je eigen domein"
     },
     "addSignature": "Handtekening toevoegen",
     "editSignature": "Handtekening bewerken",
@@ -485,7 +486,9 @@
     "unread": "Ongelezen",
     "unreadCount_one": "{{count}} ongelezen",
     "unreadCount_other": "{{count}} ongelezen",
-    "noRecipients": "Geen ontvangers"
+    "noRecipients": "Geen ontvangers",
+    "removeLabel": "Label verwijderen",
+    "removeAllLabels": "Alle labels verwijderen"
   },
   "undo": {
     "archived": "Gearchiveerd",
@@ -493,11 +496,46 @@
     "movedToInbox": "Naar inbox verplaatst",
     "movedToJunk": "Naar ongewenst verplaatst",
     "trashed": "Naar prullenbak verplaatst",
-    "undo": "Ongedaan maken"
+    "undo": "Ongedaan maken",
+    "removedLabel_one": "“{{label}}” uit {{count}} gesprek verwijderd",
+    "removedLabel_other": "“{{label}}” uit {{count}} gesprekken verwijderd",
+    "removedLabelEverything": "“{{label}}” uit alles daarin verwijderd",
+    "archivedCount_one": "{{count}} gesprek gearchiveerd",
+    "archivedCount_other": "{{count}} gesprekken gearchiveerd",
+    "archivedEverything": "Alles in “{{label}}” gearchiveerd",
+    "removedAllCount_one": "Alle labels uit {{count}} gesprek verwijderd",
+    "removedAllCount_other": "Alle labels uit {{count}} gesprekken verwijderd",
+    "removedAllEverything": "Alle labels uit alles in “{{label}}” verwijderd"
   },
   "units": {
     "bytes": "{{value}} B",
     "kilobytes": "{{value}} KB",
     "megabytes": "{{value}} MB"
+  },
+  "labels": {
+    "title": "Labels",
+    "choose": "Labels kiezen",
+    "chooseTitle": "Labels kiezen",
+    "home": "Labels op het startscherm",
+    "homeHint": "Kies de labels die je op dit scherm wilt zien.",
+    "empty": "Kies de labels die je op dit scherm wilt zien.",
+    "noLabels": "Geen eigen mappen gevonden. Maak labels aan op je mailserver en kies ze hier.",
+    "showOnHome": "{{name}} op het startscherm tonen",
+    "cardLabel": "{{name}}, {{unread}} ongelezen, {{read}} gelezen",
+    "unread": "Ongelezen",
+    "read_one": "{{count}} Gelezen",
+    "read_other": "{{count}} Gelezen",
+    "removeAll": "Alle labels verwijderen",
+    "confirmRemoveEvery": "“{{label}}” uit alle bijbehorende gesprekken verwijderen?",
+    "confirmArchiveEvery": "Alle gesprekken in “{{label}}” archiveren?",
+    "confirmRemoveAllEvery": "Alle labels uit alle gesprekken in “{{label}}” verwijderen?",
+    "confirmEveryMessage": "Dit omvat gesprekken die nog niet zijn geladen en kan niet ongedaan worden gemaakt.",
+    "confirmEveryAction": "Uitvoeren",
+    "selectAllLoaded": "{{count}} geladen gesprekken geselecteerd. Alle gesprekken in “{{label}}” selecteren",
+    "everySelected": "Alle gesprekken in “{{label}}” zijn geselecteerd. Tik om alleen de geladen gesprekken te selecteren.",
+    "removeFromCount_one": "“{{label}}” uit {{count}} gesprek verwijderen",
+    "removeFromCount_other": "“{{label}}” uit {{count}} gesprekken verwijderen",
+    "removeFromAll": "“{{label}}” uit alle gesprekken verwijderen",
+    "removeChip": "Label {{name}} verwijderen"
   }
 }

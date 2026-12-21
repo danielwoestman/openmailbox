@@ -3,7 +3,7 @@ import { Authentication, Security, type ServerConfig } from '@openmailbox/mail-c
 
 import { organizationDomain } from '@/utils/addresses';
 
-export type ProviderIdentifier = 'gmail' | 'microsoft' | 'stalwart' | 'icloud' | 'ovhcloud' | 'ionos' | 'yahoo' | 'other' | 'local';
+export type ProviderIdentifier = 'gmail' | 'microsoft' | 'stalwart' | 'icloud' | 'ovhcloud' | 'ionos' | 'yahoo' | 'shipmail' | 'other' | 'local';
 
 export interface BrandMark {
   background: string;
@@ -123,6 +123,17 @@ export const PROVIDERS: MailProvider[] = [
       ],
     },
     servers: servers('imap.ionos.fr', 'smtp.ionos.fr'),
+  },
+  {
+    identifier: 'shipmail',
+    name: 'Shipmail',
+    domains: [],
+    brand: {
+      background: '#0A4D68',
+      monogram: 'S',
+      monogramColor: WHITE,
+    },
+    servers: servers('mx1.shipmail.to', 'mx1.shipmail.to'),
   },
   {
     identifier: 'yahoo',

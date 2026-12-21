@@ -80,7 +80,8 @@
       "username": "Identificant",
       "welcome": "Benvenguda dins Open Mailbox",
       "welcomeHint": "Apondètz un compte de messatjariá per començar. Vòstres messatges son gardats sonque sus aqueste aparelh.",
-      "madeWith": "Fach amb ♥ per la comunautat · Open Source"
+      "madeWith": "Fach amb ♥ per la comunautat · Open Source",
+      "shipmailHint": "Bóstias Shipmail sus vòstre domeni"
     },
     "addSignature": "Apondre una signatura",
     "editSignature": "Modificar la signatura",
@@ -485,7 +486,9 @@
     "unread": "Pas legit",
     "unreadCount_one": "{{count}} pas legit",
     "unreadCount_other": "{{count}} pas legits",
-    "noRecipients": "Pas cap de destinatari"
+    "noRecipients": "Pas cap de destinatari",
+    "removeLabel": "Levar l’etiqueta",
+    "removeAllLabels": "Levar totas las etiquetas"
   },
   "undo": {
     "archived": "Archivat",
@@ -493,11 +496,46 @@
     "movedToInbox": "Mes dins la bóstia de recepcion",
     "movedToJunk": "Mes dins los indesirables",
     "trashed": "Mes a l'escobilhièr",
-    "undo": "Anullar"
+    "undo": "Anullar",
+    "removedLabel_one": "« {{label}} » levada de {{count}} conversacion",
+    "removedLabel_other": "« {{label}} » levada de {{count}} conversacions",
+    "removedLabelEverything": "« {{label}} » levada de tot son contengut",
+    "archivedCount_one": "{{count}} conversacion archivada",
+    "archivedCount_other": "{{count}} conversacions archivadas",
+    "archivedEverything": "Tot « {{label}} » archivé",
+    "removedAllCount_one": "Totas las etiquetas levadas de {{count}} conversacion",
+    "removedAllCount_other": "Totas las etiquetas levadas de {{count}} conversacions",
+    "removedAllEverything": "Totas las etiquetas levadas de tot « {{label}} »"
   },
   "units": {
     "bytes": "{{value}} o",
     "kilobytes": "{{value}} Ko",
     "megabytes": "{{value}} Mo"
+  },
+  "labels": {
+    "title": "Etiquetas",
+    "choose": "Causir d’etiquetas",
+    "chooseTitle": "Causir d’etiquetas",
+    "home": "Etiquetas a l’acuèlh",
+    "homeHint": "Causissètz las etiquetas que volètz veire sus aqueste ecran.",
+    "empty": "Causissètz las etiquetas que volètz veire sus aqueste ecran.",
+    "noLabels": "Cap de dorsièr personalizat pas trobat. Creissètz d’etiquetas sus vòstre servidor e causissètz-les aquí.",
+    "showOnHome": "Mostrar {{name}} a l’acuèlh",
+    "cardLabel": "{{name}}, {{unread}} pas legits, {{read}} legits",
+    "unread": "Pas legits",
+    "read_one": "{{count}} Legit",
+    "read_other": "{{count}} Legits",
+    "removeAll": "Levar totas las etiquetas",
+    "confirmRemoveEvery": "Levar « {{label}} » de totas sas conversacions ?",
+    "confirmArchiveEvery": "Archivar totas las conversacions de « {{label}} » ?",
+    "confirmRemoveAllEvery": "Levar totas las etiquetas de totas las conversacions de « {{label}} » ?",
+    "confirmEveryMessage": "Compren las conversacions encara pas cargadas e pòt pas èsser anullat.",
+    "confirmEveryAction": "O far",
+    "selectAllLoaded": "{{count}} conversacions cargadas seleccionadas. Seleccionar totas las conversacions de « {{label}} »",
+    "everySelected": "Totas las conversacions de « {{label}} » son seleccionadas. Tocatz per seleccionar sonque las cargadas.",
+    "removeFromCount_one": "Levar « {{label}} » de {{count}} conversacion",
+    "removeFromCount_other": "Levar « {{label}} » de {{count}} conversacions",
+    "removeFromAll": "Levar « {{label}} » de totas las conversacions",
+    "removeChip": "Levar l’etiqueta {{name}}"
   }
 }

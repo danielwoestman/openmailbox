@@ -46,6 +46,26 @@ fn uids_that_waiting_moves_and_deletes_took_out_are_held() {
 }
 
 #[test]
+fn uids_held_by_a_waiting_removal_are_annotated() {
+    let store = store();
+    store.insert_account(&account("alice")).unwrap();
+    enqueue_removal(
+        &store,
+        "alice",
+        vec![MessageLocation {
+            email_id: 1,
+            mailbox_id: 2,
+            uid: Some(7),
+        }],
+        None,
+        0,
+    )
+    .unwrap();
+
+    assert_eq!(held_uids(&store, "alice", 2).unwrap(), HashSet::from([7]));
+}
+
+#[test]
 fn moving_a_message_twice_sends_one_operation_from_its_server_location() {
     let store = store();
     store.insert_account(&account("alice")).unwrap();

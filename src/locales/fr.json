@@ -80,7 +80,8 @@
       "username": "Identifiant",
       "welcome": "Bienvenue dans Open Mailbox",
       "welcomeHint": "Ajoutez un compte de messagerie pour commencer. Vos messages sont stockés uniquement sur cet appareil.",
-      "madeWith": "Fait avec ♥ pour la communauté · Open Source"
+      "madeWith": "Fait avec ♥ pour la communauté · Open Source",
+      "shipmailHint": "Boîtes Shipmail sur votre propre domaine"
     },
     "addSignature": "Ajouter une signature",
     "editSignature": "Modifier la signature",
@@ -485,7 +486,9 @@
     "unread": "Non lu",
     "unreadCount_one": "{{count}} non lu",
     "unreadCount_other": "{{count}} non lus",
-    "noRecipients": "Aucun destinataire"
+    "noRecipients": "Aucun destinataire",
+    "removeLabel": "Retirer le libellé",
+    "removeAllLabels": "Retirer tous les libellés"
   },
   "undo": {
     "archived": "Archivé",
@@ -493,11 +496,46 @@
     "movedToInbox": "Remis dans la boîte de réception",
     "movedToJunk": "Placé dans les indésirables",
     "trashed": "Placé dans la corbeille",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "removedLabel_one": "« {{label}} » retiré de {{count}} conversation",
+    "removedLabel_other": "« {{label}} » retiré de {{count}} conversations",
+    "removedLabelEverything": "« {{label}} » retiré de tout son contenu",
+    "archivedCount_one": "{{count}} conversation archivée",
+    "archivedCount_other": "{{count}} conversations archivées",
+    "archivedEverything": "Tout « {{label}} » archivé",
+    "removedAllCount_one": "Tous les libellés retirés de {{count}} conversation",
+    "removedAllCount_other": "Tous les libellés retirés de {{count}} conversations",
+    "removedAllEverything": "Tous les libellés retirés de tout « {{label}} »"
   },
   "units": {
     "bytes": "{{value}} o",
     "kilobytes": "{{value}} Ko",
     "megabytes": "{{value}} Mo"
+  },
+  "labels": {
+    "title": "Libellés",
+    "choose": "Choisir les libellés",
+    "chooseTitle": "Choisir les libellés",
+    "home": "Libellés sur l’accueil",
+    "homeHint": "Choisissez les libellés à afficher sur cet écran.",
+    "empty": "Choisissez les libellés à afficher sur cet écran.",
+    "noLabels": "Aucun dossier personnalisé trouvé. Créez des libellés sur votre serveur, puis choisissez-les ici.",
+    "showOnHome": "Afficher {{name}} sur l’accueil",
+    "cardLabel": "{{name}}, {{unread}} non lus, {{read}} lus",
+    "unread": "Non lus",
+    "read_one": "{{count}} lu",
+    "read_other": "{{count}} lus",
+    "removeAll": "Retirer tous les libellés",
+    "confirmRemoveEvery": "Retirer « {{label}} » de toutes ses conversations ?",
+    "confirmArchiveEvery": "Archiver toutes les conversations de « {{label}} » ?",
+    "confirmRemoveAllEvery": "Retirer tous les libellés de toutes les conversations de « {{label}} » ?",
+    "confirmEveryMessage": "Cela inclut les conversations pas encore chargées et ne peut pas être annulé.",
+    "confirmEveryAction": "Effectuer",
+    "selectAllLoaded": "{{count}} conversations chargées sélectionnées. Sélectionner toutes les conversations de « {{label}} »",
+    "everySelected": "Toutes les conversations de « {{label}} » sont sélectionnées. Touchez pour ne sélectionner que celles chargées.",
+    "removeFromCount_one": "Retirer « {{label}} » de {{count}} conversation",
+    "removeFromCount_other": "Retirer « {{label}} » de {{count}} conversations",
+    "removeFromAll": "Retirer « {{label}} » de toutes les conversations",
+    "removeChip": "Retirer le libellé {{name}}"
   }
 }

@@ -73,7 +73,7 @@ export function ThreadActionSheet({ thread, actions, onAction, onClose }: Thread
             })}
           </View>
           <ActionList actions={list(STATE_ACTIONS)} />
-          <ActionList actions={list(['move', 'categorize', 'archive', 'moveToInbox', 'junk', 'notJunk', 'viewSource'])} />
+          <ActionList actions={list(['move', 'removeLabel', 'removeAllLabels', 'categorize', 'archive', 'moveToInbox', 'junk', 'notJunk', 'viewSource'])} />
         </View>
       ) : null}
     </Sheet>

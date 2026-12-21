@@ -2,13 +2,20 @@ import { create } from 'zustand';
 import { Destination, type Relocation } from '@openmailbox/mail-core';
 
 import { mailCore } from '@/core/mailCore';
+import { queryClient, queryKeys } from '@/core/queryClient';
 import { useDepartedHitsStore } from '@/stores/departedHitsStore';
 
 export const UNDO_VISIBLE_MS = 5000;
 
+export interface UndoRestoration {
+  emailIds: string[];
+  mailboxIds: string[];
+}
+
 export interface UndoEntry {
   label: string;
   moves: { relocation: Relocation; sourceMailboxId: string }[];
+  restorations?: UndoRestoration[];
 }
 
 interface UndoState {
@@ -34,9 +41,13 @@ export const useUndoStore = create<UndoState>()((set, get) => ({
     if (!entry) return;
     clearTimeout(timer);
     set({ entry: null });
-    useDepartedHitsStore.getState().restore(entry.moves.flatMap(({ relocation }) => relocation.emailIds));
-    await Promise.all(
-      entry.moves.map(({ relocation, sourceMailboxId }) =>
+    const restorations = entry.restorations ?? [];
+    useDepartedHitsStore.getState().restore([
+      ...entry.moves.flatMap(({ relocation }) => relocation.emailIds),
+      ...restorations.flatMap((restoration) => restoration.emailIds),
+    ]);
+    await Promise.all([
+      ...entry.moves.map(({ relocation, sourceMailboxId }) =>
         mailCore().moveEmails(
           relocation.emailIds,
           relocation.targetMailboxId!,
@@ -44,7 +55,14 @@ export const useUndoStore = create<UndoState>()((set, get) => ({
           0,
         ),
       ),
-    );
+      ...restorations.map((restoration) => mailCore().restoreMailboxes(restoration.emailIds, restoration.mailboxIds)),
+    ]);
+    if (restorations.length > 0) {
+      queryClient.invalidateQueries({ queryKey: ['threads'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.mailboxes });
+      queryClient.invalidateQueries({ queryKey: ['thread'] });
+      queryClient.invalidateQueries({ queryKey: ['search'] });
+    }
   },
   dismiss: () => {
     clearTimeout(timer);

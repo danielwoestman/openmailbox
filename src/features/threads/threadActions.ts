@@ -16,6 +16,8 @@ import {
   ShieldAlert,
   ShieldCheck,
   Tag,
+  Tags,
+  TagX,
   Trash2,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -38,6 +40,8 @@ export type ThreadActionId =
   | 'markRead'
   | 'markUnread'
   | 'move'
+  | 'removeLabel'
+  | 'removeAllLabels'
   | 'archive'
   | 'moveToInbox'
   | 'junk'
@@ -58,6 +62,7 @@ const NEVER_JUNK: (MailboxRole | undefined)[] = [MailboxRole.Junk, MailboxRole.T
 
 export function availableThreadActions({ role, accountRoles, flagged, unread, reminder }: ThreadActionContext): ThreadActionId[] {
   const actions: ThreadActionId[] = ['reply', 'replyAll', 'forward', 'print', reminder ? 'removeReminder' : 'remind', 'delete', flagged ? 'unflag' : 'flag', unread ? 'markRead' : 'markUnread', 'move'];
+  if (role === undefined) actions.push('removeLabel', 'removeAllLabels');
   if (BACK_TO_INBOX.includes(role)) actions.push('moveToInbox');
   else if (role !== MailboxRole.Junk && (accountRoles.has(MailboxRole.Archive) || accountRoles.has(MailboxRole.All))) {
     actions.push('archive');
@@ -143,6 +148,8 @@ export const THREAD_ACTION_PRESENTATION: Record<
   markRead: { label: 'threads.markRead', Icon: MailOpen, symbol: 'envelope.open' },
   markUnread: { label: 'threads.markUnread', Icon: Mail, symbol: 'envelope.badge' },
   move: { label: 'threads.move', Icon: FolderInput, symbol: 'folder' },
+  removeLabel: { label: 'threads.removeLabel', Icon: TagX, symbol: 'tag.slash' },
+  removeAllLabels: { label: 'threads.removeAllLabels', Icon: Tags, symbol: 'tag' },
   archive: { label: 'threads.archive', Icon: Archive, symbol: 'archivebox' },
   moveToInbox: { label: 'threads.moveToInbox', Icon: Inbox, symbol: 'tray.and.arrow.down' },
   junk: { label: 'threads.junk', Icon: ShieldAlert, symbol: 'xmark.bin' },

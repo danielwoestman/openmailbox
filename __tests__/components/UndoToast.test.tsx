@@ -35,6 +35,23 @@ describe('UndoToast', () => {
     expect(screen.queryByText('Archived')).toBeNull();
   });
 
+  it('puts removed labels back in their folders on undo', async () => {
+    renderWithProviders(<UndoToast />);
+    act(() =>
+      useUndoStore.getState().show({
+        label: 'Removed “Clients” from 1 conversation',
+        moves: [],
+        restorations: [{ emailIds: ['e1'], mailboxIds: ['label-clients', 'inbox'] }],
+      }),
+    );
+
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Undo' })));
+
+    expect(core.restoreMailboxes).toHaveBeenCalledWith(['e1'], ['label-clients', 'inbox']);
+    expect(core.moveEmails).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
   it('only tells what happened when there is nothing to undo', () => {
     renderWithProviders(<UndoToast />);
     act(() => useUndoStore.getState().show({ label: 'Message sent', moves: [] }));

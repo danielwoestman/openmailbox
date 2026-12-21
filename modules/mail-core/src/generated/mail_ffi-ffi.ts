@@ -101,7 +101,10 @@ interface NativeModuleInterface {
     ubrn_uniffi_mail_ffi_fn_method_mailcore_readable_image(uniffiSelf: bigint, path: Uint8Array): bigint;
     ubrn_uniffi_mail_ffi_fn_method_mailcore_reauthorize(uniffiSelf: bigint, accountId: Uint8Array, callbackUrl: Uint8Array): bigint;
     ubrn_uniffi_mail_ffi_fn_method_mailcore_remove_account(uniffiSelf: bigint, accountId: Uint8Array): bigint;
+    ubrn_uniffi_mail_ffi_fn_method_mailcore_remove_from_mailboxes(uniffiSelf: bigint, emailIds: Uint8Array, mailboxIds: Uint8Array, holdMs: number): bigint;
+    ubrn_uniffi_mail_ffi_fn_method_mailcore_remove_thread_from_mailboxes(uniffiSelf: bigint, mailboxId: Uint8Array, threadId: Uint8Array, mailboxIds: Uint8Array, holdMs: number): bigint;
     ubrn_uniffi_mail_ffi_fn_method_mailcore_rename_account(uniffiSelf: bigint, accountId: Uint8Array, displayName: Uint8Array): bigint;
+    ubrn_uniffi_mail_ffi_fn_method_mailcore_restore_mailboxes(uniffiSelf: bigint, emailIds: Uint8Array, mailboxIds: Uint8Array): bigint;
     ubrn_uniffi_mail_ffi_fn_method_mailcore_save_attachment(uniffiSelf: bigint, emailId: Uint8Array, index: number, directory: Uint8Array): bigint;
     ubrn_uniffi_mail_ffi_fn_method_mailcore_save_attachment_from_file(uniffiSelf: bigint, path: Uint8Array, index: number, directory: Uint8Array): bigint;
     ubrn_uniffi_mail_ffi_fn_method_mailcore_save_draft(uniffiSelf: bigint, draft: Uint8Array): bigint;
@@ -122,6 +125,7 @@ interface NativeModuleInterface {
     ubrn_uniffi_mail_ffi_fn_method_mailcore_sync_now(uniffiSelf: bigint, accountId: Uint8Array, uniffi_out_err: UniffiRustCallStatus): void;
     ubrn_uniffi_mail_ffi_fn_method_mailcore_take_new_mail(uniffiSelf: bigint, accountId: Uint8Array): bigint;
     ubrn_uniffi_mail_ffi_fn_method_mailcore_thread_emails(uniffiSelf: bigint, threadId: Uint8Array, contextMailboxId: Uint8Array): bigint;
+    ubrn_uniffi_mail_ffi_fn_method_mailcore_thread_mailbox_ids(uniffiSelf: bigint, threadId: Uint8Array): bigint;
     ubrn_uniffi_mail_ffi_fn_method_mailcore_thread_reminder(uniffiSelf: bigint, mailboxId: Uint8Array, threadId: Uint8Array): bigint;
     ubrn_uniffi_mail_ffi_fn_method_mailcore_trust_certificate(uniffiSelf: bigint, accountId: Uint8Array, server: Uint8Array, sha256: Uint8Array): bigint;
     ubrn_uniffi_mail_ffi_fn_method_mailcore_unlock_account(uniffiSelf: bigint, accountId: Uint8Array, secret: Uint8Array, uniffi_out_err: UniffiRustCallStatus): void;
@@ -159,7 +163,10 @@ interface NativeModuleInterface {
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_readable_image(): number;
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_reauthorize(): number;
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_remove_account(): number;
+    ubrn_uniffi_mail_ffi_checksum_method_mailcore_remove_from_mailboxes(): number;
+    ubrn_uniffi_mail_ffi_checksum_method_mailcore_remove_thread_from_mailboxes(): number;
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_rename_account(): number;
+    ubrn_uniffi_mail_ffi_checksum_method_mailcore_restore_mailboxes(): number;
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_save_attachment(): number;
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_save_attachment_from_file(): number;
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_save_draft(): number;
@@ -180,6 +187,7 @@ interface NativeModuleInterface {
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_sync_now(): number;
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_take_new_mail(): number;
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_thread_emails(): number;
+    ubrn_uniffi_mail_ffi_checksum_method_mailcore_thread_mailbox_ids(): number;
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_thread_reminder(): number;
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_trust_certificate(): number;
     ubrn_uniffi_mail_ffi_checksum_method_mailcore_unlock_account(): number;
