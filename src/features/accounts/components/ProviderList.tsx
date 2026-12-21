@@ -33,6 +33,7 @@ const PROVIDER_HINTS: Partial<Record<ProviderIdentifier, string>> = {
   microsoft: 'accounts.setup.microsoftHint',
   icloud: 'accounts.setup.icloudHint',
   ovhcloud: 'accounts.setup.ovhHint',
+  shipmail: 'accounts.setup.shipmailHint',
   other: 'accounts.setup.otherProviderHint',
   stalwart: 'accounts.setup.localStalwartHint',
   local: 'accounts.setup.localServerHint',

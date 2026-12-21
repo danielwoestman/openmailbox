@@ -9,12 +9,15 @@ import { Ellipsis, Flag, FolderInput, Forward, Reply, ReplyAll, Trash2 } from 'l
 import { Destination, Keyword, type EmailSummary, type ThreadSummary } from '@openmailbox/mail-core';
 
 import { conversationInAllInboxes, setThreadRead, wholeConversation } from '@/core/actions';
-import { useThreadEmails, useThreadReminder } from '@/core/hooks';
+import { useMailboxes, useThreadEmails, useThreadMailboxIds, useThreadReminder } from '@/core/hooks';
 import { mailCore } from '@/core/mailCore';
 import { queryClient, queryKeys } from '@/core/queryClient';
 import { openSource } from '@/features/attachments/openAttachment';
 import { CategoryPicker } from '@/features/categories/CategoryPicker';
+import { labelActionMessage } from '@/features/labels/labels';
+import { removeWithUndo } from '@/features/labels/removal';
 import { MailboxPicker } from '@/features/mailboxes/components/MailboxPicker';
+import { mailboxName } from '@/features/mailboxes/mailboxPresentation';
 import { MESSAGE_CARD_RADIUS, MessageCard } from '@/features/reader/components/MessageCard';
 import type { MessageActionId } from '@/features/reader/messageActions';
 import { layoutThread, openingState } from '@/features/reader/threadLayout';
@@ -29,12 +32,12 @@ import { ActionList, EmptyState, IconButton, ScreenHeader, Sheet, Typography, Vi
 import { NATIVE_CHROME, translucentHeader } from '@/ui/nativeChrome';
 import { goBack } from '@/utils/navigation';
 
-const LEAVING_ACTIONS: ThreadActionId[] = ['delete', 'archive', 'moveToInbox', 'junk', 'notJunk', 'markUnread'];
+const LEAVING_ACTIONS: ThreadActionId[] = ['delete', 'archive', 'removeLabel', 'removeAllLabels', 'moveToInbox', 'junk', 'notJunk', 'markUnread'];
 const COMPOSE_ACTIONS: ThreadActionId[] = ['reply', 'replyAll', 'forward'];
 const REPLY_MENU: ThreadActionId[] = [
   ...COMPOSE_ACTIONS, 'flag', 'unflag', 'markRead', 'markUnread', 'archive', 'moveToInbox', 'junk', 'notJunk',
 ];
-const MORE_MENU: ThreadActionId[] = ['remind', 'removeReminder', 'print', 'viewSource'];
+const MORE_MENU: ThreadActionId[] = ['remind', 'removeReminder', 'removeLabel', 'removeAllLabels', 'print', 'viewSource'];
 const BOTTOM_TOOLBAR_HEIGHT = 56;
 
 function threadOpening(emails: EmailSummary[]) {
@@ -71,6 +74,12 @@ export default function ThreadScreen() {
   headerOverlap.current = isPreview ? 0 : headerHeight;
   const emailsQuery = useThreadEmails(threadId, mailboxId);
   const reminder = useThreadReminder(threadId, mailboxId);
+  const mailboxes = useMailboxes();
+  const threadMailboxIds = useThreadMailboxIds(threadId);
+  const threadLabels = useMemo(() => {
+    const onThread = new Set(threadMailboxIds.data ?? []);
+    return mailboxes.filter((mailbox) => mailbox.role === undefined && onThread.has(mailbox.id));
+  }, [threadMailboxIds.data, mailboxes]);
   const emails = useMemo(() => emailsQuery.data ?? [], [emailsQuery.data]);
   const opening = useRef<ReturnType<typeof threadOpening> | null>(null);
   if (!opening.current && emails.length > 0 && !emailsQuery.isFetching) opening.current = threadOpening(emails);
@@ -268,6 +277,22 @@ export default function ThreadScreen() {
     if (threadActions.confirms(action, target)) leaveAfter(work).catch(() => undefined);
     else leave();
   };
+  const removeThreadLabel = (label: (typeof threadLabels)[number]) => {
+    if (!thread || !mailboxId) return;
+    if (label.id === mailboxId) {
+      const work = threadActions.run('removeLabel', thread);
+      leaveAfter(work).catch(() => undefined);
+      return;
+    }
+    const message = labelActionMessage(t, 'removeLabel', mailboxName(label, t), 1, false);
+    const reference = { mailboxId, threadId };
+    removeWithUndo([{ reference, mailboxIds: [label.id] }], message)
+      .then(() => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.threadMailboxIds(threadId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.thread(threadId, mailboxId) });
+      })
+      .catch(() => undefined);
+  };
 
   const actions: ThreadActionId[] = thread ? [...threadActions.actionsFor(thread), ...(emails.length === 1 ? (['viewSource'] as const) : [])] : [];
   const runMenuAction = (action: ThreadActionId) => {
@@ -322,6 +347,26 @@ export default function ThreadScreen() {
           </ScrollView>
         )}
       </SafeAreaView>
+      {threadLabels.length > 0 ? (
+        <View style={[styles.labelChips, { backgroundColor: colors.groupedBackground, borderTopColor: colors.border }]}>
+          {threadLabels.map((label) => (
+            <Pressable
+              key={label.id}
+              accessibilityRole="button"
+              accessibilityLabel={t('labels.removeChip', { name: mailboxName(label, t) })}
+              onPress={() => removeThreadLabel(label)}
+              style={[styles.labelChip, { backgroundColor: colors.chip }]}
+            >
+              <Typography variant="caption" weight="500">
+                {mailboxName(label, t)}
+              </Typography>
+              <Typography variant="caption" color="secondary" style={styles.chipX}>
+                ×
+              </Typography>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
       {NATIVE_CHROME ? null : (
       <View style={[styles.toolbar, { paddingBottom: Math.max(insets.bottom, 8), backgroundColor: colors.tabBar, borderTopColor: colors.tabBarBorder }]}>
         {toolbarIcon(t('threads.delete'), <Trash2 size={22} color={colors.primary} />, () => thread && onAction('delete', thread), !thread)}
@@ -409,4 +454,7 @@ const styles = StyleSheet.create({
     borderRadius: MESSAGE_CARD_RADIUS,
   },
   toolbar: { flexDirection: 'row', justifyContent: 'space-around', paddingTop: 4, borderTopWidth: StyleSheet.hairlineWidth },
+  labelChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 16, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  labelChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 10, paddingRight: 6, paddingVertical: 5, borderRadius: 12 },
+  chipX: { fontSize: 17, lineHeight: 17 },
 });

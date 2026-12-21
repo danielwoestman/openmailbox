@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams, useRouter, useTheme } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +18,8 @@ import { accountName } from '@/features/accounts/accountName';
 import { CategoryBar } from '@/features/categories/CategoryBar';
 import { CategoryPicker } from '@/features/categories/CategoryPicker';
 import { categoryOf, filterOf } from '@/features/categories/categories';
+import { LabelSelectionPanel } from '@/features/labels/components/LabelSelectionPanel';
+import { useLabelListActions } from '@/features/labels/useLabelListActions';
 import { MailboxPicker } from '@/features/mailboxes/components/MailboxPicker';
 import { isInAllInboxes, mailboxName } from '@/features/mailboxes/mailboxPresentation';
 import { SearchResults } from '@/features/search/SearchResults';
@@ -152,11 +154,22 @@ export default function MailboxScreen() {
   const [sheetThread, setSheetThread] = useState<ThreadSummary | null>(null);
   const [moving, setMoving] = useState<ThreadSummary | null>(null);
   const [categorizing, setCategorizing] = useState<ThreadSummary | null>(null);
+  const [allInLabel, setAllInLabel] = useState(false);
   const selection = useThreadSelection();
   const data = threads.data ?? [];
   const selectedThreads = selectedAmong(selection.selected, data);
   const referenceOf = unified ? conversationInAllInboxes : wholeConversation;
-  const selectionActions = useSelectionActions(selectedThreads, selection.end, referenceOf);
+  const labelMailbox = mailbox?.role === undefined ? mailbox : undefined;
+  const accountMailboxes = useMemo(
+    () => (mailbox ? mailboxes.filter((candidate) => candidate.accountId === mailbox.accountId) : []),
+    [mailboxes, mailbox],
+  );
+  const endSelection = useCallback(() => {
+    setAllInLabel(false);
+    selection.end();
+  }, [selection.end]);
+  const selectionActions = useSelectionActions(selectedThreads, endSelection, referenceOf);
+  const labelActions = useLabelListActions(labelMailbox, accountMailboxes, selectedThreads, allInLabel, endSelection, referenceOf);
   const threadActions = useThreadActions(setMoving, setCategorizing, referenceOf);
   const { run, actionsFor } = threadActions;
   const { toggle } = selection;
@@ -170,6 +183,7 @@ export default function MailboxScreen() {
   const toggleSelected = useCallback(
     (thread: ThreadSummary) => {
       markKept([thread.threadId]);
+      setAllInLabel(false);
       toggle(thread);
     },
     [markKept, toggle],
@@ -223,8 +237,10 @@ export default function MailboxScreen() {
   const allSelected = selection.active && everySelected(selection.selected, data);
   const toggleAll = () => {
     markKept(data.map((thread) => thread.threadId));
+    setAllInLabel(false);
     selection.toggleAll(data);
   };
+  const showAllInLabel = Boolean(labelMailbox) && selection.active && allSelected && threads.hasNextPage;
   const compose = () => router.push({ pathname: '/compose', params: account ? { accountId: account.id } : {} });
   const loadOlder = () => {
     for (const candidate of scopedMailboxes) mailCore().loadOlder(candidate.id).catch(() => undefined);
@@ -248,7 +264,7 @@ export default function MailboxScreen() {
         if (threads.hasNextPage && !threads.isFetchingNextPage) threads.fetchNextPage();
       }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.textSecondary} />}
-      contentContainerStyle={styles.listContent}
+      contentContainerStyle={[styles.listContent, selection.active && labelMailbox ? styles.listContentSelecting : null]}
       ListHeaderComponent={
         <View style={styles.header}>
           {NATIVE_CHROME ? null : (
@@ -267,11 +283,25 @@ export default function MailboxScreen() {
                 value={inboxFilter}
                 withNewMail={categoriesWithNewMail.map(filterOf)}
                 onChange={(filter) => {
+                  setAllInLabel(false);
                   selection.clear();
                   setInboxFilter(filter);
                 }}
               />
             </View>
+          ) : null}
+          {showAllInLabel ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setAllInLabel((current) => !current)}
+              style={[styles.banner, { backgroundColor: colors.chip }]}
+            >
+              <Typography color="primary" weight="600" align="center">
+                {allInLabel
+                  ? t('labels.everySelected', { label: title })
+                  : t('labels.selectAllLoaded', { count: data.length, label: title })}
+              </Typography>
+            </Pressable>
           ) : null}
         </View>
       }
@@ -374,7 +404,7 @@ export default function MailboxScreen() {
           {LIQUID_GLASS || selection.active ? null : (
             <Stack.Toolbar.Button icon="square.and.pencil" accessibilityLabel={t('compose.newMessage')} onPress={compose} />
           )}
-          <Stack.Toolbar.Button onPress={selection.active ? selection.end : selection.start} disabled={!selection.active && data.length === 0}>
+          <Stack.Toolbar.Button onPress={selection.active ? endSelection : selection.start} disabled={!selection.active && data.length === 0}>
             {selection.active ? t('threads.selectDone') : t('threads.select')}
           </Stack.Toolbar.Button>
         </Stack.Toolbar>
@@ -386,35 +416,60 @@ export default function MailboxScreen() {
               </Stack.Toolbar.Button>
             </Stack.Toolbar>
             <Stack.Toolbar placement="bottom">
-              <Stack.Toolbar.Menu icon="flag.badge.ellipsis" accessibilityLabel={t('threads.mark')} disabled={selectionActions.empty}>
-                {MARK_ACTIONS.map((action) => (
-                  <Stack.Toolbar.MenuAction key={action} icon={THREAD_ACTION_PRESENTATION[action].symbol} onPress={() => selectionActions.mark(action)}>
-                    {t(THREAD_ACTION_PRESENTATION[action].label)}
-                  </Stack.Toolbar.MenuAction>
-                ))}
-              </Stack.Toolbar.Menu>
-              <Stack.Toolbar.Spacer />
-              <Stack.Toolbar.Button
-                icon={THREAD_ACTION_PRESENTATION.move.symbol}
-                accessibilityLabel={t('threads.move')}
-                disabled={!selectionActions.canMove}
-                onPress={selectionActions.move}
-              />
-              <Stack.Toolbar.Spacer />
-              {selectionActions.canArchive ? (
-                <Stack.Toolbar.Button
-                  icon={THREAD_ACTION_PRESENTATION.archive.symbol}
-                  accessibilityLabel={t('threads.archive')}
-                  onPress={selectionActions.archive}
-                />
-              ) : null}
-              <Stack.Toolbar.Button
-                icon={THREAD_ACTION_PRESENTATION.delete.symbol}
-                accessibilityLabel={t('threads.delete')}
-                tintColor={colors.danger}
-                disabled={selectionActions.empty}
-                onPress={selectionActions.remove}
-              />
+              {labelMailbox ? (
+                <>
+                  <Stack.Toolbar.Button
+                    icon={THREAD_ACTION_PRESENTATION.removeLabel.symbol}
+                    accessibilityLabel={t('threads.removeLabel')}
+                    disabled={selectedThreads.length === 0 && !allInLabel}
+                    onPress={labelActions.removeLabel}
+                  />
+                  <Stack.Toolbar.Button
+                    icon={THREAD_ACTION_PRESENTATION.archive.symbol}
+                    accessibilityLabel={t('threads.archive')}
+                    disabled={selectedThreads.length === 0 && !allInLabel}
+                    onPress={labelActions.archive}
+                  />
+                  <Stack.Toolbar.Button
+                    icon={THREAD_ACTION_PRESENTATION.removeAllLabels.symbol}
+                    accessibilityLabel={t('labels.removeAll')}
+                    disabled={selectedThreads.length === 0 && !allInLabel}
+                    onPress={labelActions.removeAll}
+                  />
+                </>
+              ) : (
+                <>
+                  <Stack.Toolbar.Menu icon="flag.badge.ellipsis" accessibilityLabel={t('threads.mark')} disabled={selectionActions.empty}>
+                    {MARK_ACTIONS.map((action) => (
+                      <Stack.Toolbar.MenuAction key={action} icon={THREAD_ACTION_PRESENTATION[action].symbol} onPress={() => selectionActions.mark(action)}>
+                        {t(THREAD_ACTION_PRESENTATION[action].label)}
+                      </Stack.Toolbar.MenuAction>
+                    ))}
+                  </Stack.Toolbar.Menu>
+                  <Stack.Toolbar.Spacer />
+                  <Stack.Toolbar.Button
+                    icon={THREAD_ACTION_PRESENTATION.move.symbol}
+                    accessibilityLabel={t('threads.move')}
+                    disabled={!selectionActions.canMove}
+                    onPress={selectionActions.move}
+                  />
+                  <Stack.Toolbar.Spacer />
+                  {selectionActions.canArchive ? (
+                    <Stack.Toolbar.Button
+                      icon={THREAD_ACTION_PRESENTATION.archive.symbol}
+                      accessibilityLabel={t('threads.archive')}
+                      onPress={selectionActions.archive}
+                    />
+                  ) : null}
+                  <Stack.Toolbar.Button
+                    icon={THREAD_ACTION_PRESENTATION.delete.symbol}
+                    accessibilityLabel={t('threads.delete')}
+                    tintColor={colors.danger}
+                    disabled={selectionActions.empty}
+                    onPress={selectionActions.remove}
+                  />
+                </>
+              )}
             </Stack.Toolbar>
           </>
         ) : (
@@ -474,7 +529,7 @@ export default function MailboxScreen() {
               round
               size={40}
               label={selection.active ? t('threads.selectDone') : t('threads.select')}
-              onPress={selection.active ? selection.end : selection.start}
+              onPress={selection.active ? endSelection : selection.start}
               disabled={!selection.active && data.length === 0}
             />
           }
@@ -482,7 +537,17 @@ export default function MailboxScreen() {
         {list}
       </SafeAreaView>
       {selection.active ? (
-        <SelectionToolbar threads={selectedThreads} onDone={selection.end} referenceOf={referenceOf} />
+        labelMailbox ? (
+          <LabelSelectionPanel
+            labelName={title}
+            count={selectedThreads.length}
+            allInLabel={allInLabel}
+            disabled={!allInLabel && selectedThreads.length === 0}
+            onAction={labelActions.run}
+          />
+        ) : (
+          <SelectionToolbar threads={selectedThreads} onDone={endSelection} referenceOf={referenceOf} />
+        )
       ) : (
         <BottomBar composeAccountId={account?.id} left={filterPill()} collapseSearch={filterEnabled} />
       )}
@@ -496,6 +561,8 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingBottom: 12 },
   subtitle: { marginTop: 2, fontSize: 13 },
   categories: { marginTop: 14, marginHorizontal: -20 },
+  banner: { marginTop: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12 },
   listContent: { paddingBottom: 120 },
+  listContentSelecting: { paddingBottom: 220 },
   footer: { marginVertical: 20, alignSelf: 'center' },
 });

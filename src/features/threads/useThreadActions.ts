@@ -9,6 +9,8 @@ import { openSource } from '@/features/attachments/openAttachment';
 import { useMailboxes } from '@/core/hooks';
 import { useSettingsStore } from '@/stores/settingsStore';
 import type { ComposeMode } from '@/features/composer/prefill';
+import { isLabelMailbox, labelActionMessage, labelsToRemove, type LabelActionKind } from '@/features/labels/labels';
+import { removeWithUndo } from '@/features/labels/removal';
 import { mailboxName } from '@/features/mailboxes/mailboxPresentation';
 import { printThread } from '@/features/reader/printThread';
 import { useReminderTarget } from '@/features/reminders/reminderTarget';
@@ -49,6 +51,15 @@ export function useThreadActions(
         await slideAway?.();
         return moveWithUndo([reference], destination, label);
       };
+      const currentMailbox = mailboxes.find((mailbox) => mailbox.id === thread.mailboxId);
+      const removeLabels = async (kind: LabelActionKind) => {
+        if (!currentMailbox) return;
+        await slideAway?.();
+        const accountMailboxes = mailboxes.filter((mailbox) => mailbox.accountId === thread.accountId);
+        const mailboxIds = labelsToRemove(kind, currentMailbox, accountMailboxes);
+        const label = labelActionMessage(t, kind, mailboxName(currentMailbox, t), 1, false);
+        return removeWithUndo([{ reference, mailboxIds }], label);
+      };
       const work: Promise<unknown> | void = (() => {
         switch (action) {
           case 'reply':
@@ -74,7 +85,12 @@ export function useThreadActions(
             return onMove?.(thread);
           case 'categorize':
             return onCategorize?.(thread);
+          case 'removeLabel':
+            return removeLabels('removeLabel');
+          case 'removeAllLabels':
+            return removeLabels('removeAll');
           case 'archive':
+            if (isLabelMailbox(currentMailbox)) return removeLabels('archive');
             return move(new Destination.Archive(), t('undo.archived'));
           case 'moveToInbox':
           case 'notJunk':
@@ -89,7 +105,7 @@ export function useThreadActions(
       })();
       return Promise.resolve(work).catch(() => false);
     },
-    [router, t, index, onMove, onCategorize, referenceOf],
+    [router, t, index, onMove, onCategorize, referenceOf, mailboxes],
   );
 
   const moveTo = useCallback(

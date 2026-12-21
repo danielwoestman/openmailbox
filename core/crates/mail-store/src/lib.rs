@@ -13,7 +13,7 @@ use std::sync::{Mutex, MutexGuard};
 use mail_model::{Address, Category, EmailSummary, Error, Result};
 use rusqlite::{Connection, Row, Transaction};
 
-pub use emails::{MessageLocation, ReplyContext};
+pub use emails::{MessageLocation, Removal, ReplyContext};
 pub use mailboxes::MailboxSyncState;
 pub use operations::{OperationRewrite, PendingOperation};
 

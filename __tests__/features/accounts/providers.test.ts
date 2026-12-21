@@ -18,9 +18,17 @@ describe('providers', () => {
       'icloud',
       'ovhcloud',
       'ionos',
+      'shipmail',
       'yahoo',
       'other',
     ]);
+  });
+
+  it('offers Shipmail on its own domain with IMAP and SMTP over TLS', () => {
+    const shipmail = PROVIDERS.find((provider) => provider.identifier === 'shipmail')!;
+    expect(shipmail.servers?.imap).toEqual({ host: 'mx1.shipmail.to', port: 993, security: Security.Tls });
+    expect(shipmail.servers?.smtp).toEqual({ host: 'mx1.shipmail.to', port: 465, security: Security.Tls });
+    expect(providerForAccount({ imap: { host: 'mx1.shipmail.to' } })?.provider.identifier).toBe('shipmail');
   });
 
   it('gives every named provider a brand mark and its servers', () => {

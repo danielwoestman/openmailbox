@@ -80,7 +80,8 @@
       "username": "Username",
       "welcome": "Welcome to Open Mailbox",
       "welcomeHint": "Add a mail account to get started. Your messages are stored on this device only.",
-      "madeWith": "Made with ♥ for the community · Open Source"
+      "madeWith": "Made with ♥ for the community · Open Source",
+      "shipmailHint": "Shipmail mailboxes on your own domain"
     },
     "addSignature": "Add Signature",
     "editSignature": "Edit Signature",
@@ -485,7 +486,9 @@
     "unread": "Unread",
     "unreadCount_one": "{{count}} unread",
     "unreadCount_other": "{{count}} unread",
-    "noRecipients": "No Recipients"
+    "noRecipients": "No Recipients",
+    "removeLabel": "Remove label",
+    "removeAllLabels": "Remove all labels"
   },
   "undo": {
     "archived": "Archived",
@@ -493,11 +496,46 @@
     "movedToInbox": "Moved to Inbox",
     "movedToJunk": "Moved to Junk",
     "trashed": "Moved to Trash",
-    "undo": "Undo"
+    "undo": "Undo",
+    "removedLabel_one": "Removed “{{label}}” from {{count}} conversation",
+    "removedLabel_other": "Removed “{{label}}” from {{count}} conversations",
+    "removedLabelEverything": "Removed “{{label}}” from everything in it",
+    "archivedCount_one": "Archived {{count}} conversation",
+    "archivedCount_other": "Archived {{count}} conversations",
+    "archivedEverything": "Archived everything in “{{label}}”",
+    "removedAllCount_one": "Removed all labels from {{count}} conversation",
+    "removedAllCount_other": "Removed all labels from {{count}} conversations",
+    "removedAllEverything": "Removed all labels from everything in “{{label}}”"
   },
   "units": {
     "bytes": "{{value}} B",
     "kilobytes": "{{value}} KB",
     "megabytes": "{{value}} MB"
+  },
+  "labels": {
+    "title": "Labels",
+    "choose": "Choose labels",
+    "chooseTitle": "Choose Labels",
+    "home": "Labels on Home",
+    "homeHint": "Pick the labels you want on this screen.",
+    "empty": "Pick the labels you want on this screen.",
+    "noLabels": "No custom folders found. Create labels in your mail server, then choose them here.",
+    "showOnHome": "Show {{name}} on Home",
+    "cardLabel": "{{name}}, {{unread}} unread, {{read}} read",
+    "unread": "Unread",
+    "read_one": "{{count}} Read",
+    "read_other": "{{count}} Read",
+    "removeAll": "Remove all labels",
+    "confirmRemoveEvery": "Remove “{{label}}” from every conversation in it?",
+    "confirmArchiveEvery": "Archive every conversation in “{{label}}”?",
+    "confirmRemoveAllEvery": "Remove all labels from every conversation in “{{label}}”?",
+    "confirmEveryMessage": "This includes conversations not loaded yet and can’t be undone.",
+    "confirmEveryAction": "Do it",
+    "selectAllLoaded": "{{count}} loaded conversations selected. Select every conversation in “{{label}}”",
+    "everySelected": "Every conversation in “{{label}}” is selected. Tap to select only the loaded ones.",
+    "removeFromCount_one": "Remove “{{label}}” from {{count}} conversation",
+    "removeFromCount_other": "Remove “{{label}}” from {{count}} conversations",
+    "removeFromAll": "Remove “{{label}}” from every conversation",
+    "removeChip": "Remove label {{name}}"
   }
 }

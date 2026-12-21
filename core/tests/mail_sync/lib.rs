@@ -5,6 +5,7 @@ use mail_model::{
 };
 
 use super::*;
+use crate::operations::Source;
 use crate::test_support::account;
 
 pub(crate) struct Fixture {
@@ -1742,5 +1743,288 @@ fn moving_a_conversation_from_all_inboxes_leaves_its_copies_in_other_folders() {
             .thread_email_ids(archive, thread_id)
             .unwrap(),
         archived
+    );
+}
+
+fn waiting_removals(fixture: &Fixture) -> Vec<Operation> {
+    fixture
+        .engine
+        .store
+        .waiting_operations("alice", "remove")
+        .unwrap()
+        .into_iter()
+        .map(|operation| serde_json::from_str(&operation.payload).unwrap())
+        .collect()
+}
+
+fn delivered_in_both(fixture: &Fixture, first: i64, second: i64) -> (i64, i64) {
+    deliver_in_conversation(fixture, first, "shared@x", &[], 1_000);
+    deliver_in_conversation(fixture, second, "shared@x", &[], 2_000);
+    let thread_id = fixture.threads(first)[0];
+    let email_id = fixture
+        .engine
+        .store
+        .thread_email_ids(first, thread_id)
+        .unwrap()[0];
+    (thread_id, email_id)
+}
+
+#[test]
+fn removing_a_label_keeps_other_folders_and_undo_restores_it() {
+    let fixture = Fixture::with_accounts(&["alice"]);
+    let (inbox, projects, _archive) = inbox_projects_and_archive(&fixture);
+    let (thread_id, email_id) = delivered_in_both(&fixture, projects, inbox);
+
+    let relocation = fixture
+        .engine
+        .remove_thread_from_mailboxes(projects, thread_id, &[projects], Duration::from_secs(5))
+        .unwrap();
+
+    assert_eq!(relocation.email_ids, vec![email_id]);
+    assert!(fixture.threads(projects).is_empty());
+    assert_eq!(fixture.threads(inbox), vec![thread_id]);
+    assert_eq!(
+        waiting_removals(&fixture),
+        vec![Operation::Remove {
+            sources: vec![Source {
+                email_id,
+                mailbox_id: projects,
+                uid: Some(1_000),
+            }],
+            target_mailbox_id: None,
+        }]
+    );
+
+    fixture
+        .engine
+        .restore_mailboxes(&relocation.email_ids, &[projects])
+        .unwrap();
+
+    assert_eq!(fixture.threads(projects), vec![thread_id]);
+    assert_eq!(fixture.threads(inbox), vec![thread_id]);
+    assert!(waiting_removals(&fixture).is_empty());
+    assert_eq!(
+        fixture.engine.store.thread_mailbox_ids(thread_id).unwrap(),
+        vec![inbox, projects]
+    );
+}
+
+#[test]
+fn removing_the_last_label_moves_to_archive_and_undo_puts_it_back() {
+    let fixture = Fixture::with_accounts(&["alice"]);
+    let (_inbox, projects, archive) = inbox_projects_and_archive(&fixture);
+    deliver_in_conversation(&fixture, projects, "only@x", &[], 1_000);
+    let thread_id = fixture.threads(projects)[0];
+    let email_id = fixture
+        .engine
+        .store
+        .thread_email_ids(projects, thread_id)
+        .unwrap()[0];
+
+    let relocation = fixture
+        .engine
+        .remove_thread_from_mailboxes(projects, thread_id, &[projects], Duration::from_secs(5))
+        .unwrap();
+
+    assert!(fixture.threads(projects).is_empty());
+    assert_eq!(fixture.threads(archive), vec![thread_id]);
+    assert_eq!(
+        fixture.engine.store.locations(&[email_id]).unwrap(),
+        vec![mail_store::MessageLocation {
+            email_id,
+            mailbox_id: archive,
+            uid: None,
+        }]
+    );
+    assert_eq!(
+        waiting_removals(&fixture),
+        vec![Operation::Remove {
+            sources: vec![Source {
+                email_id,
+                mailbox_id: projects,
+                uid: Some(1_000),
+            }],
+            target_mailbox_id: Some(archive),
+        }]
+    );
+
+    fixture
+        .engine
+        .restore_mailboxes(&relocation.email_ids, &[projects])
+        .unwrap();
+
+    assert_eq!(fixture.threads(projects), vec![thread_id]);
+    assert!(fixture.threads(archive).is_empty());
+    assert!(waiting_removals(&fixture).is_empty());
+    assert_eq!(
+        fixture.engine.store.locations(&[email_id]).unwrap(),
+        vec![mail_store::MessageLocation {
+            email_id,
+            mailbox_id: projects,
+            uid: Some(1_000),
+        }]
+    );
+}
+
+#[test]
+fn removing_a_label_keeps_an_earlier_held_move_and_undo_restores_the_label() {
+    let fixture = Fixture::with_accounts(&["alice"]);
+    let (inbox, projects, archive) = inbox_projects_and_archive(&fixture);
+    deliver_in_conversation(&fixture, inbox, "shared@x", &[], 1_000);
+    let thread_id = fixture.threads(inbox)[0];
+    let email_id = fixture
+        .engine
+        .store
+        .thread_email_ids(inbox, thread_id)
+        .unwrap()[0];
+
+    fixture
+        .engine
+        .move_thread(
+            inbox,
+            thread_id,
+            Destination::Mailbox(projects),
+            Duration::from_secs(5),
+        )
+        .unwrap();
+    let relocation = fixture
+        .engine
+        .remove_thread_from_mailboxes(projects, thread_id, &[projects], Duration::from_secs(5))
+        .unwrap();
+
+    let ordinary_moves: Vec<Operation> = fixture
+        .engine
+        .store
+        .waiting_operations("alice", "move")
+        .unwrap()
+        .into_iter()
+        .map(|operation| serde_json::from_str(&operation.payload).unwrap())
+        .collect();
+    assert_eq!(
+        ordinary_moves,
+        vec![Operation::Move {
+            sources: vec![Source {
+                email_id,
+                mailbox_id: inbox,
+                uid: Some(1_000),
+            }],
+            target_mailbox_id: projects,
+        }]
+    );
+    assert_eq!(
+        waiting_removals(&fixture),
+        vec![Operation::Remove {
+            sources: vec![Source {
+                email_id,
+                mailbox_id: projects,
+                uid: None,
+            }],
+            target_mailbox_id: Some(archive),
+        }]
+    );
+    assert_eq!(fixture.threads(archive), vec![thread_id]);
+
+    fixture
+        .engine
+        .restore_mailboxes(&relocation.email_ids, &[projects])
+        .unwrap();
+
+    assert_eq!(fixture.threads(projects), vec![thread_id]);
+    assert!(fixture.threads(archive).is_empty());
+    assert!(waiting_removals(&fixture).is_empty());
+    assert_eq!(
+        fixture
+            .engine
+            .store
+            .waiting_operations("alice", "move")
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
+#[test]
+fn removing_every_folder_without_an_archive_keeps_the_message_where_it_is() {
+    let fixture = Fixture::with_accounts(&["alice"]);
+    let remote = |name: &str, role| RemoteMailbox {
+        remote_name: name.into(),
+        name: name.into(),
+        depth: 0,
+        role,
+        selectable: true,
+    };
+    fixture
+        .engine
+        .store
+        .replace_mailboxes(
+            "alice",
+            &[
+                remote("INBOX", Some(MailboxRole::Inbox)),
+                remote("Projects", None),
+            ],
+        )
+        .unwrap();
+    let id = |name: &str| {
+        fixture
+            .engine
+            .store
+            .list_mailboxes(Some("alice"))
+            .unwrap()
+            .into_iter()
+            .find(|mailbox| mailbox.name == name)
+            .unwrap()
+            .id
+    };
+    let (inbox, projects) = (id("INBOX"), id("Projects"));
+    let (thread_id, email_id) = delivered_in_both(&fixture, inbox, projects);
+
+    let relocation = fixture
+        .engine
+        .remove_from_mailboxes(&[email_id], &[inbox, projects], Duration::from_secs(5))
+        .unwrap();
+
+    assert!(relocation.email_ids.is_empty());
+    assert!(waiting_removals(&fixture).is_empty());
+    assert_eq!(fixture.threads(inbox), vec![thread_id]);
+    assert_eq!(fixture.threads(projects), vec![thread_id]);
+    assert_eq!(
+        fixture.engine.store.locations(&[email_id]).unwrap().len(),
+        2
+    );
+}
+
+#[test]
+fn removing_all_labels_moves_the_message_to_archive_and_undo_restores_every_folder() {
+    let fixture = Fixture::with_accounts(&["alice"]);
+    let (inbox, projects, archive) = inbox_projects_and_archive(&fixture);
+    let (thread_id, email_id) = delivered_in_both(&fixture, inbox, projects);
+
+    let relocation = fixture
+        .engine
+        .remove_from_mailboxes(&[email_id], &[inbox, projects], Duration::from_secs(5))
+        .unwrap();
+
+    assert_eq!(relocation.email_ids, vec![email_id]);
+    assert!(fixture.threads(inbox).is_empty());
+    assert!(fixture.threads(projects).is_empty());
+    assert_eq!(fixture.threads(archive), vec![thread_id]);
+    assert_eq!(
+        waiting_removals(&fixture).len(),
+        2,
+        "one moved copy and one deleted copy"
+    );
+
+    fixture
+        .engine
+        .restore_mailboxes(&relocation.email_ids, &[inbox, projects])
+        .unwrap();
+
+    assert_eq!(fixture.threads(inbox), vec![thread_id]);
+    assert_eq!(fixture.threads(projects), vec![thread_id]);
+    assert!(fixture.threads(archive).is_empty());
+    assert!(waiting_removals(&fixture).is_empty());
+    assert_eq!(
+        fixture.engine.store.locations(&[email_id]).unwrap().len(),
+        2
     );
 }

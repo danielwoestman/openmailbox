@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { MailboxRole } from '@openmailbox/mail-core';
 
-import MailboxesScreen from '../../app/index';
+import MailboxesScreen from '../../app/mailboxes';
 import MailboxScreen from '../../app/mailbox/[id]';
 import { queryClient, queryKeys } from '@/core/queryClient';
 import { SelectionToolbar } from '@/features/threads/components/SelectionToolbar';

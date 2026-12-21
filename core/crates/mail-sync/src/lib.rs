@@ -4,7 +4,7 @@ mod events;
 mod operations;
 mod worker;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, RwLock};
@@ -727,6 +727,10 @@ impl Engine {
         self.store.thread_emails(thread_id, context_mailbox_id)
     }
 
+    pub fn thread_mailbox_ids(&self, thread_id: i64) -> Result<Vec<i64>> {
+        self.store.thread_mailbox_ids(thread_id)
+    }
+
     pub fn suggest_addresses(&self, query: &str, limit: u32) -> Result<Vec<Address>> {
         self.store.suggest_addresses(query, limit)
     }
@@ -906,6 +910,190 @@ impl Engine {
                     .map(|relocation| (source_mailbox_id, relocation))
             })
             .collect()
+    }
+
+    fn fallback_mailbox(&self, account_id: &str, excluded: &[i64]) -> Result<Option<i64>> {
+        for role in [MailboxRole::Archive, MailboxRole::All, MailboxRole::Inbox] {
+            if let Some(mailbox) = self.store.mailbox_by_role(account_id, role)? {
+                if !excluded.contains(&mailbox.id) {
+                    return Ok(Some(mailbox.id));
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    pub fn remove_thread_from_mailboxes(
+        &self,
+        mailbox_id: i64,
+        thread_id: i64,
+        mailbox_ids: &[i64],
+        hold: Duration,
+    ) -> Result<Relocation> {
+        let _context = self.store.mailbox(mailbox_id)?;
+        let email_ids = self
+            .store
+            .thread_email_ids_in_mailboxes(thread_id, mailbox_ids)?;
+        if email_ids.is_empty() {
+            return Ok(Relocation {
+                email_ids,
+                target_mailbox_id: None,
+            });
+        }
+        self.remove_from_mailboxes(&email_ids, mailbox_ids, hold)
+    }
+
+    pub fn remove_from_mailboxes(
+        &self,
+        email_ids: &[i64],
+        mailbox_ids: &[i64],
+        hold: Duration,
+    ) -> Result<Relocation> {
+        if email_ids.is_empty() || mailbox_ids.is_empty() {
+            return Ok(Relocation {
+                email_ids: email_ids.to_vec(),
+                target_mailbox_id: None,
+            });
+        }
+        let mut by_account: HashMap<String, Vec<i64>> = HashMap::new();
+        for email_id in email_ids {
+            by_account
+                .entry(self.store.account_of_email(*email_id)?)
+                .or_default()
+                .push(*email_id);
+        }
+        let mut mailbox_accounts: HashMap<i64, String> = HashMap::new();
+        for mailbox_id in mailbox_ids {
+            mailbox_accounts.insert(*mailbox_id, self.store.mailbox(*mailbox_id)?.account_id);
+        }
+        let not_before = now_millis() + hold.as_millis() as i64;
+        let mut removed = Vec::new();
+        let mut seen = HashSet::new();
+        for (account_id, ids) in by_account {
+            let account_mailboxes: Vec<i64> = mailbox_ids
+                .iter()
+                .copied()
+                .filter(|mailbox_id| mailbox_accounts.get(mailbox_id) == Some(&account_id))
+                .collect();
+            if account_mailboxes.is_empty() {
+                continue;
+            }
+            let fallback = self.fallback_mailbox(&account_id, &account_mailboxes)?;
+            let removal = self
+                .store
+                .remove_from_mailboxes(&ids, &account_mailboxes, fallback)?;
+            if !removal.moved.is_empty() {
+                operations::enqueue_removal(
+                    &self.store,
+                    &account_id,
+                    removal.moved,
+                    fallback,
+                    not_before,
+                )?;
+            }
+            if !removal.deleted.is_empty() {
+                operations::enqueue_removal(
+                    &self.store,
+                    &account_id,
+                    removal.deleted,
+                    None,
+                    not_before,
+                )?;
+            }
+            for email_id in removal.email_ids {
+                if seen.insert(email_id) {
+                    removed.push(email_id);
+                }
+            }
+            self.events.mailboxes_changed(
+                account_mailboxes
+                    .iter()
+                    .copied()
+                    .chain(fallback.into_iter()),
+            );
+            self.dispatch(&account_id, Command::DrainOperations);
+        }
+        Ok(Relocation {
+            email_ids: removed,
+            target_mailbox_id: None,
+        })
+    }
+
+    pub fn restore_mailboxes(&self, email_ids: &[i64], mailbox_ids: &[i64]) -> Result<()> {
+        if email_ids.is_empty() || mailbox_ids.is_empty() {
+            return Ok(());
+        }
+        let email_set: HashSet<i64> = email_ids.iter().copied().collect();
+        let mailbox_set: HashSet<i64> = mailbox_ids.iter().copied().collect();
+        let mut accounts = HashSet::new();
+        for email_id in email_ids {
+            match self.store.account_of_email(*email_id) {
+                Ok(account_id) => {
+                    accounts.insert(account_id);
+                }
+                Err(Error::NotFound) => {}
+                Err(error) => return Err(error),
+            }
+        }
+        for account_id in accounts {
+            let mut restored = Vec::new();
+            let mut removed_links = Vec::new();
+            let mut rewrites = Vec::new();
+            for waiting in self.store.waiting_operations(&account_id, "remove")? {
+                let Ok(Operation::Remove {
+                    sources,
+                    target_mailbox_id,
+                }) = serde_json::from_str::<Operation>(&waiting.payload)
+                else {
+                    continue;
+                };
+                let (matched, kept): (Vec<_>, Vec<_>) = sources.into_iter().partition(|source| {
+                    email_set.contains(&source.email_id) && mailbox_set.contains(&source.mailbox_id)
+                });
+                if matched.is_empty() {
+                    continue;
+                }
+                for source in matched {
+                    restored.push(mail_store::MessageLocation {
+                        email_id: source.email_id,
+                        mailbox_id: source.mailbox_id,
+                        uid: source.uid,
+                    });
+                    if let Some(target_mailbox_id) = target_mailbox_id {
+                        removed_links.push((target_mailbox_id, source.email_id));
+                    }
+                }
+                if kept.is_empty() {
+                    rewrites.push(mail_store::OperationRewrite::Remove { id: waiting.id });
+                } else {
+                    let payload = serde_json::to_string(&Operation::Remove {
+                        sources: kept,
+                        target_mailbox_id,
+                    })
+                    .expect("operations serialize to JSON");
+                    rewrites.push(mail_store::OperationRewrite::Replace {
+                        id: waiting.id,
+                        payload,
+                    });
+                }
+            }
+            removed_links.sort_unstable();
+            removed_links.dedup();
+            if restored.is_empty() && removed_links.is_empty() && rewrites.is_empty() {
+                continue;
+            }
+            let mut changed: HashSet<i64> = HashSet::new();
+            for location in &restored {
+                changed.insert(location.mailbox_id);
+            }
+            for (mailbox_id, _) in &removed_links {
+                changed.insert(*mailbox_id);
+            }
+            self.store
+                .restore_removed(&restored, &removed_links, &rewrites)?;
+            self.events.mailboxes_changed(changed);
+        }
+        Ok(())
     }
 
     pub fn move_emails(

@@ -80,7 +80,8 @@
       "username": "Nome utente",
       "welcome": "Benvenuto in Open Mailbox",
       "welcomeHint": "Aggiungi un account di posta per iniziare. I tuoi messaggi sono salvati solo su questo dispositivo.",
-      "madeWith": "Fatto con ♥ per la comunità · Open Source"
+      "madeWith": "Fatto con ♥ per la comunità · Open Source",
+      "shipmailHint": "Caselle Shipmail sul tuo dominio"
     },
     "addSignature": "Aggiungi firma",
     "editSignature": "Modifica firma",
@@ -485,7 +486,9 @@
     "unread": "Da leggere",
     "unreadCount_one": "{{count}} da leggere",
     "unreadCount_other": "{{count}} da leggere",
-    "noRecipients": "Nessun destinatario"
+    "noRecipients": "Nessun destinatario",
+    "removeLabel": "Rimuovi etichetta",
+    "removeAllLabels": "Rimuovi tutte le etichette"
   },
   "undo": {
     "archived": "Archiviato",
@@ -493,11 +496,46 @@
     "movedToInbox": "Spostato in Posta in arrivo",
     "movedToJunk": "Spostato in Indesiderata",
     "trashed": "Spostato nel cestino",
-    "undo": "Annulla"
+    "undo": "Annulla",
+    "removedLabel_one": "«{{label}}» rimossa da {{count}} conversazione",
+    "removedLabel_other": "«{{label}}» rimossa da {{count}} conversazioni",
+    "removedLabelEverything": "«{{label}}» rimossa da tutto il contenuto",
+    "archivedCount_one": "{{count}} conversazione archiviata",
+    "archivedCount_other": "{{count}} conversazioni archiviate",
+    "archivedEverything": "Tutto «{{label}}» archiviato",
+    "removedAllCount_one": "Tutte le etichette rimosse da {{count}} conversazione",
+    "removedAllCount_other": "Tutte le etichette rimosse da {{count}} conversazioni",
+    "removedAllEverything": "Tutte le etichette rimosse da tutto «{{label}}»"
   },
   "units": {
     "bytes": "{{value}} B",
     "kilobytes": "{{value}} KB",
     "megabytes": "{{value}} MB"
+  },
+  "labels": {
+    "title": "Etichette",
+    "choose": "Scegli etichette",
+    "chooseTitle": "Scegli etichette",
+    "home": "Etichette nella schermata iniziale",
+    "homeHint": "Scegli le etichette da mostrare in questa schermata.",
+    "empty": "Scegli le etichette da mostrare in questa schermata.",
+    "noLabels": "Nessuna cartella personalizzata trovata. Crea etichette sul tuo server di posta, poi sceglile qui.",
+    "showOnHome": "Mostra {{name}} nella schermata iniziale",
+    "cardLabel": "{{name}}, {{unread}} non lette, {{read}} lette",
+    "unread": "Non lette",
+    "read_one": "{{count}} Letta",
+    "read_other": "{{count}} Lette",
+    "removeAll": "Rimuovi tutte le etichette",
+    "confirmRemoveEvery": "Rimuovere «{{label}}» da tutte le relative conversazioni?",
+    "confirmArchiveEvery": "Archiviare tutte le conversazioni in «{{label}}»?",
+    "confirmRemoveAllEvery": "Rimuovere tutte le etichette da tutte le conversazioni in «{{label}}»?",
+    "confirmEveryMessage": "Include conversazioni non ancora caricate e non può essere annullato.",
+    "confirmEveryAction": "Fallo",
+    "selectAllLoaded": "{{count}} conversazioni caricate selezionate. Seleziona tutte le conversazioni in «{{label}}»",
+    "everySelected": "Tutte le conversazioni in «{{label}}» sono selezionate. Tocca per selezionare solo quelle caricate.",
+    "removeFromCount_one": "Rimuovi «{{label}}» da {{count}} conversazione",
+    "removeFromCount_other": "Rimuovi «{{label}}» da {{count}} conversazioni",
+    "removeFromAll": "Rimuovi «{{label}}» da tutte le conversazioni",
+    "removeChip": "Rimuovi etichetta {{name}}"
   }
 }

@@ -80,7 +80,8 @@
       "username": "Nome de utilizador",
       "welcome": "Bem-vindo ao Open Mailbox",
       "welcomeHint": "Adicione uma conta de correio para começar. As suas mensagens ficam guardadas apenas neste dispositivo.",
-      "madeWith": "Feito com ♥ para a comunidade · Código aberto"
+      "madeWith": "Feito com ♥ para a comunidade · Código aberto",
+      "shipmailHint": "Caixas Shipmail no seu próprio domínio"
     },
     "addSignature": "Adicionar assinatura",
     "editSignature": "Editar assinatura",
@@ -485,7 +486,9 @@
     "unread": "Por ler",
     "unreadCount_one": "{{count}} por ler",
     "unreadCount_other": "{{count}} por ler",
-    "noRecipients": "Sem destinatários"
+    "noRecipients": "Sem destinatários",
+    "removeLabel": "Remover etiqueta",
+    "removeAllLabels": "Remover todas as etiquetas"
   },
   "undo": {
     "archived": "Arquivado",
@@ -493,11 +496,46 @@
     "movedToInbox": "Movido para a caixa de entrada",
     "movedToJunk": "Movido para lixo eletrónico",
     "trashed": "Movido para o lixo",
-    "undo": "Anular"
+    "undo": "Anular",
+    "removedLabel_one": "«{{label}}» removida de {{count}} conversa",
+    "removedLabel_other": "«{{label}}» removida de {{count}} conversas",
+    "removedLabelEverything": "«{{label}}» removida de todo o seu conteúdo",
+    "archivedCount_one": "{{count}} conversa arquivada",
+    "archivedCount_other": "{{count}} conversas arquivadas",
+    "archivedEverything": "Tudo em «{{label}}» arquivado",
+    "removedAllCount_one": "Todas as etiquetas removidas de {{count}} conversa",
+    "removedAllCount_other": "Todas as etiquetas removidas de {{count}} conversas",
+    "removedAllEverything": "Todas as etiquetas removidas de tudo em «{{label}}»"
   },
   "units": {
     "bytes": "{{value}} B",
     "kilobytes": "{{value}} KB",
     "megabytes": "{{value}} MB"
+  },
+  "labels": {
+    "title": "Etiquetas",
+    "choose": "Escolher etiquetas",
+    "chooseTitle": "Escolher etiquetas",
+    "home": "Etiquetas no início",
+    "homeHint": "Escolha as etiquetas que quer neste ecrã.",
+    "empty": "Escolha as etiquetas que quer neste ecrã.",
+    "noLabels": "Nenhuma pasta personalizada encontrada. Crie etiquetas no seu servidor de correio e escolha-as aqui.",
+    "showOnHome": "Mostrar {{name}} no início",
+    "cardLabel": "{{name}}, {{unread}} não lidas, {{read}} lidas",
+    "unread": "Não lidas",
+    "read_one": "{{count}} Lida",
+    "read_other": "{{count}} Lidas",
+    "removeAll": "Remover todas as etiquetas",
+    "confirmRemoveEvery": "Remover «{{label}}» de todas as suas conversas?",
+    "confirmArchiveEvery": "Arquivar todas as conversas em «{{label}}»?",
+    "confirmRemoveAllEvery": "Remover todas as etiquetas de todas as conversas em «{{label}}»?",
+    "confirmEveryMessage": "Inclui conversas ainda não carregadas e não pode ser anulado.",
+    "confirmEveryAction": "Fazer",
+    "selectAllLoaded": "{{count}} conversas carregadas selecionadas. Selecionar todas as conversas em «{{label}}»",
+    "everySelected": "Todas as conversas em «{{label}}» estão selecionadas. Toque para selecionar apenas as carregadas.",
+    "removeFromCount_one": "Remover «{{label}}» de {{count}} conversa",
+    "removeFromCount_other": "Remover «{{label}}» de {{count}} conversas",
+    "removeFromAll": "Remover «{{label}}» de todas as conversas",
+    "removeChip": "Remover etiqueta {{name}}"
   }
 }

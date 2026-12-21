@@ -80,7 +80,8 @@
       "username": "Benutzername",
       "welcome": "Willkommen bei Open Mailbox",
       "welcomeHint": "Füge ein E-Mail-Konto hinzu, um loszulegen. Deine Nachrichten werden nur auf diesem Gerät gespeichert.",
-      "madeWith": "Mit ♥ für die Community gemacht · Open Source"
+      "madeWith": "Mit ♥ für die Community gemacht · Open Source",
+      "shipmailHint": "Shipmail-Postfächer auf deiner eigenen Domain"
     },
     "addSignature": "Signatur hinzufügen",
     "editSignature": "Signatur bearbeiten",
@@ -485,7 +486,9 @@
     "unread": "Ungelesen",
     "unreadCount_one": "{{count}} ungelesen",
     "unreadCount_other": "{{count}} ungelesen",
-    "noRecipients": "Keine Empfänger"
+    "noRecipients": "Keine Empfänger",
+    "removeLabel": "Label entfernen",
+    "removeAllLabels": "Alle Labels entfernen"
   },
   "undo": {
     "archived": "Archiviert",
@@ -493,11 +496,46 @@
     "movedToInbox": "In den Posteingang verschoben",
     "movedToJunk": "In Werbung verschoben",
     "trashed": "In den Papierkorb gelegt",
-    "undo": "Widerrufen"
+    "undo": "Widerrufen",
+    "removedLabel_one": "„{{label}}“ aus {{count}} Unterhaltung entfernt",
+    "removedLabel_other": "„{{label}}“ aus {{count}} Unterhaltungen entfernt",
+    "removedLabelEverything": "„{{label}}“ aus allem darin entfernt",
+    "archivedCount_one": "{{count}} Unterhaltung archiviert",
+    "archivedCount_other": "{{count}} Unterhaltungen archiviert",
+    "archivedEverything": "Alles in „{{label}}“ archiviert",
+    "removedAllCount_one": "Alle Labels aus {{count}} Unterhaltung entfernt",
+    "removedAllCount_other": "Alle Labels aus {{count}} Unterhaltungen entfernt",
+    "removedAllEverything": "Alle Labels aus allem in „{{label}}“ entfernt"
   },
   "units": {
     "bytes": "{{value}} B",
     "kilobytes": "{{value}} KB",
     "megabytes": "{{value}} MB"
+  },
+  "labels": {
+    "title": "Labels",
+    "choose": "Labels auswählen",
+    "chooseTitle": "Labels auswählen",
+    "home": "Labels auf der Startseite",
+    "homeHint": "Wähle die Labels, die auf diesem Bildschirm erscheinen sollen.",
+    "empty": "Wähle die Labels, die auf diesem Bildschirm erscheinen sollen.",
+    "noLabels": "Keine eigenen Ordner gefunden. Erstelle Labels auf deinem Mailserver und wähle sie hier aus.",
+    "showOnHome": "{{name}} auf der Startseite anzeigen",
+    "cardLabel": "{{name}}, {{unread}} ungelesen, {{read}} gelesen",
+    "unread": "Ungelesen",
+    "read_one": "{{count}} Gelesen",
+    "read_other": "{{count}} Gelesen",
+    "removeAll": "Alle Labels entfernen",
+    "confirmRemoveEvery": "„{{label}}“ aus allen zugehörigen Unterhaltungen entfernen?",
+    "confirmArchiveEvery": "Alle Unterhaltungen in „{{label}}“ archivieren?",
+    "confirmRemoveAllEvery": "Alle Labels aus allen Unterhaltungen in „{{label}}“ entfernen?",
+    "confirmEveryMessage": "Dazu gehören noch nicht geladene Unterhaltungen. Das kann nicht rückgängig gemacht werden.",
+    "confirmEveryAction": "Ausführen",
+    "selectAllLoaded": "{{count}} geladene Unterhaltungen ausgewählt. Alle Unterhaltungen in „{{label}}“ auswählen",
+    "everySelected": "Alle Unterhaltungen in „{{label}}“ sind ausgewählt. Tippe, um nur die geladenen auszuwählen.",
+    "removeFromCount_one": "„{{label}}“ aus {{count}} Unterhaltung entfernen",
+    "removeFromCount_other": "„{{label}}“ aus {{count}} Unterhaltungen entfernen",
+    "removeFromAll": "„{{label}}“ aus allen Unterhaltungen entfernen",
+    "removeChip": "Label {{name}} entfernen"
   }
 }

@@ -1,5 +1,5 @@
 use std::borrow::Cow;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use mail_model::{
     Address, Category, Error, FetchedMessage, Flags, Keyword, MailboxRole, NewMessage,
@@ -55,6 +55,13 @@ pub struct MessageLocation {
     pub email_id: i64,
     pub mailbox_id: i64,
     pub uid: Option<u32>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Removal {
+    pub moved: Vec<MessageLocation>,
+    pub deleted: Vec<MessageLocation>,
+    pub email_ids: Vec<i64>,
 }
 
 #[derive(Debug, Clone)]
@@ -349,6 +356,278 @@ impl Store {
             )?;
             Ok(changed_mailboxes)
         })
+    }
+
+    pub fn remove_from_mailboxes(
+        &self,
+        email_ids: &[i64],
+        mailbox_ids: &[i64],
+        fallback_mailbox_id: Option<i64>,
+    ) -> Result<Removal> {
+        if email_ids.is_empty() || mailbox_ids.is_empty() {
+            return Ok(Removal::default());
+        }
+        self.write(|transaction| {
+            let removed: Vec<(MessageLocation, bool)> = transaction
+                .prepare(&format!(
+                    "DELETE FROM email_mailbox WHERE mailbox_id IN ({}) AND email_id IN ({})
+                     RETURNING email_id, mailbox_id, uid, (SELECT is_seen FROM email WHERE id = email_id)",
+                    placeholders(mailbox_ids.len()),
+                    placeholders(email_ids.len())
+                ))
+                .storage()?
+                .query_map(
+                    params_from_iter(
+                        mailbox_ids
+                            .iter()
+                            .copied()
+                            .chain(email_ids.iter().copied()),
+                    ),
+                    |row| {
+                        Ok((
+                            MessageLocation {
+                                email_id: row.get(0)?,
+                                mailbox_id: row.get(1)?,
+                                uid: row.get(2)?,
+                            },
+                            row.get(3)?,
+                        ))
+                    },
+                )
+                .storage()?
+                .collect::<rusqlite::Result<_>>()
+                .storage()?;
+            let mut deltas: HashMap<i64, (i64, i64)> = HashMap::new();
+            let mut by_email: HashMap<i64, Vec<(MessageLocation, bool)>> = HashMap::new();
+            let mut affected = Vec::new();
+            for (location, seen) in &removed {
+                let delta = deltas.entry(location.mailbox_id).or_default();
+                delta.0 -= 1;
+                delta.1 -= i64::from(!seen);
+                if !by_email.contains_key(&location.email_id) {
+                    affected.push(location.email_id);
+                }
+                by_email
+                    .entry(location.email_id)
+                    .or_default()
+                    .push((location.clone(), *seen));
+            }
+            let fallback = fallback_mailbox_id.filter(|id| !mailbox_ids.contains(id));
+            let mut moved = Vec::new();
+            let mut deleted = Vec::new();
+            let mut preserved = Vec::new();
+            let mut fallback_links = Vec::new();
+            let mut link = transaction
+                .prepare_cached(
+                    "INSERT INTO email_mailbox (mailbox_id, email_id, uid) VALUES (?1, ?2, ?3)
+                     ON CONFLICT DO NOTHING",
+                )
+                .storage()?;
+            for email_id in &affected {
+                let mut sources = by_email.remove(email_id).unwrap_or_default();
+                let remaining: i64 = transaction
+                    .query_row(
+                        "SELECT COUNT(*) FROM email_mailbox WHERE email_id = ?1",
+                        [email_id],
+                        |row| row.get(0),
+                    )
+                    .storage()?;
+                if remaining > 0 {
+                    deleted.extend(sources.into_iter().map(|(location, _)| location));
+                    continue;
+                }
+                let Some(fallback_id) = fallback else {
+                    preserved.extend(sources.into_iter().map(|(location, _)| location));
+                    continue;
+                };
+                let preferred = sources
+                    .iter()
+                    .position(|(location, _)| location.uid.is_some())
+                    .unwrap_or(0);
+                let (chosen, chosen_seen) = sources.remove(preferred);
+                moved.push(chosen);
+                fallback_links.push((fallback_id, *email_id, chosen_seen));
+                deleted.extend(sources.into_iter().map(|(location, _)| location));
+            }
+            for (mailbox_id, email_id, seen) in fallback_links {
+                if link
+                    .execute(params![mailbox_id, email_id, rusqlite::types::Null])
+                    .storage()?
+                    > 0
+                {
+                    let delta = deltas.entry(mailbox_id).or_default();
+                    delta.0 += 1;
+                    delta.1 += i64::from(!seen);
+                }
+            }
+            for location in &preserved {
+                let seen: bool = transaction
+                    .query_row(
+                        "SELECT is_seen FROM email WHERE id = ?1",
+                        [location.email_id],
+                        |row| row.get(0),
+                    )
+                    .storage()?;
+                if link
+                    .execute(params![location.mailbox_id, location.email_id, location.uid])
+                    .storage()?
+                    > 0
+                {
+                    let delta = deltas.entry(location.mailbox_id).or_default();
+                    delta.0 += 1;
+                    delta.1 += i64::from(!seen);
+                }
+            }
+            for (mailbox_id, (total, unread)) in deltas {
+                adjust_counts(transaction, mailbox_id, total, unread)?;
+            }
+            let changed_ids: HashSet<i64> = moved
+                .iter()
+                .chain(deleted.iter())
+                .map(|location| location.email_id)
+                .collect();
+            let changed_ids: Vec<i64> = affected
+                .into_iter()
+                .filter(|email_id| changed_ids.contains(email_id))
+                .collect();
+            refresh_threads(transaction, &thread_ids_of(transaction, &changed_ids)?)?;
+            Ok(Removal {
+                moved,
+                deleted,
+                email_ids: changed_ids,
+            })
+        })
+    }
+
+    pub fn restore_removed(
+        &self,
+        restored: &[MessageLocation],
+        removed_links: &[(i64, i64)],
+        rewrites: &[OperationRewrite],
+    ) -> Result<()> {
+        self.write(|transaction| {
+            for rewrite in rewrites {
+                match rewrite {
+                    OperationRewrite::Replace { id, payload } => transaction
+                        .execute(
+                            "UPDATE pending_op SET payload = ?2 WHERE id = ?1 AND in_flight = 0",
+                            params![id, payload],
+                        )
+                        .storage()?,
+                    OperationRewrite::Remove { id } => transaction
+                        .execute(
+                            "DELETE FROM pending_op WHERE id = ?1 AND in_flight = 0",
+                            [id],
+                        )
+                        .storage()?,
+                };
+            }
+            let mut deltas: HashMap<i64, (i64, i64)> = HashMap::new();
+            let mut touched = HashSet::new();
+            for (mailbox_id, email_id) in removed_links {
+                let removed: Option<bool> = transaction
+                    .query_row(
+                        "DELETE FROM email_mailbox WHERE mailbox_id = ?1 AND email_id = ?2 AND uid IS NULL
+                         RETURNING (SELECT is_seen FROM email WHERE id = email_id)",
+                        params![mailbox_id, email_id],
+                        |row| row.get(0),
+                    )
+                    .optional()
+                    .storage()?;
+                if let Some(seen) = removed {
+                    let delta = deltas.entry(*mailbox_id).or_default();
+                    delta.0 -= 1;
+                    delta.1 -= i64::from(!seen);
+                    touched.insert(*email_id);
+                }
+            }
+            for location in restored {
+                let seen: bool = transaction
+                    .query_row(
+                        "SELECT is_seen FROM email WHERE id = ?1",
+                        [location.email_id],
+                        |row| row.get(0),
+                    )
+                    .storage()?;
+                let existing: bool = transaction
+                    .query_row(
+                        "SELECT EXISTS(SELECT 1 FROM email_mailbox WHERE mailbox_id = ?1 AND email_id = ?2)",
+                        params![location.mailbox_id, location.email_id],
+                        |row| row.get(0),
+                    )
+                    .storage()?;
+                if existing {
+                    if let Some(uid) = location.uid {
+                        transaction
+                            .execute(
+                                "UPDATE email_mailbox SET uid = ?3 WHERE mailbox_id = ?1 AND email_id = ?2",
+                                params![location.mailbox_id, location.email_id, uid],
+                            )
+                            .storage()?;
+                    }
+                } else {
+                    transaction
+                        .execute(
+                            "INSERT INTO email_mailbox (mailbox_id, email_id, uid) VALUES (?1, ?2, ?3)",
+                            params![location.mailbox_id, location.email_id, location.uid],
+                        )
+                        .storage()?;
+                    let delta = deltas.entry(location.mailbox_id).or_default();
+                    delta.0 += 1;
+                    delta.1 += i64::from(!seen);
+                }
+                touched.insert(location.email_id);
+            }
+            for (mailbox_id, (total, unread)) in deltas {
+                adjust_counts(transaction, mailbox_id, total, unread)?;
+            }
+            let touched: Vec<i64> = touched.into_iter().collect();
+            refresh_threads(transaction, &thread_ids_of(transaction, &touched)?)
+        })
+    }
+
+    pub fn thread_mailbox_ids(&self, thread_id: i64) -> Result<Vec<i64>> {
+        let connection = self.read();
+        connection
+            .prepare_cached(
+                "SELECT DISTINCT em.mailbox_id FROM email e
+                 JOIN email_mailbox em ON em.email_id = e.id
+                 WHERE e.thread_id = ?1
+                 ORDER BY em.mailbox_id",
+            )
+            .storage()?
+            .query_map([thread_id], |row| row.get(0))
+            .storage()?
+            .collect::<rusqlite::Result<_>>()
+            .storage()
+    }
+
+    pub fn thread_email_ids_in_mailboxes(
+        &self,
+        thread_id: i64,
+        mailbox_ids: &[i64],
+    ) -> Result<Vec<i64>> {
+        if mailbox_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let connection = self.read();
+        let mut statement = connection
+            .prepare(&format!(
+                "SELECT DISTINCT e.id FROM email e
+                 JOIN email_mailbox em ON em.email_id = e.id
+                 WHERE e.thread_id = ?1 AND em.mailbox_id IN ({})
+                 ORDER BY e.id",
+                placeholders(mailbox_ids.len())
+            ))
+            .storage()?;
+        statement
+            .query_map(
+                params_from_iter(std::iter::once(thread_id).chain(mailbox_ids.iter().copied())),
+                |row| row.get(0),
+            )
+            .storage()?
+            .collect::<rusqlite::Result<_>>()
+            .storage()
     }
 
     pub fn move_emails(
